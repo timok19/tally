@@ -1,2 +1,2 @@
 # tally
-Subscription manager :)
+Subscription manager
