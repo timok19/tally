@@ -1,0 +1,9 @@
+appId: com.timok19.tally
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Welcome to.Expo'
+    timeout: 60000
+- tapOn: 'Explore'
+- assertVisible: 'File-based routing'
