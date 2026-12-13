@@ -223,9 +223,11 @@ jobs:
           skip-decompress: true
       - name: Zip both packages
         id: zip
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           version=$(jq -r .expo.version app.json)
-          archive="tally-${version}-${GITHUB_SHA::7}.zip"
+          archive="tally-${version}-${COMMIT_SHA::7}.zip"
           mkdir package
           cp downloads/tally.apk package/
           unzip -q downloads/tally-ios-simulator.zip -d package
