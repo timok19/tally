@@ -15,13 +15,18 @@ the authority; this is the map:
 | 3 (needs all tests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` on macOS |
 | 4 | `package` | one artifact `tally-<version>-<sha7>.zip` with `tally.apk` and `tally.app` |
 
-Versions live in the workflow `env` (`NODE_VERSION`, `JAVA_VERSION`, `MAESTRO_VERSION`). `concurrency`
-cancels superseded runs per ref; `permissions: contents: read`.
+Versions live in the workflow `env` (`NODE_VERSION`, `JAVA_VERSION`, `MAESTRO_VERSION` with its
+`MAESTRO_SHA256`). `concurrency` cancels superseded runs only for pull requests; every push to `main` gets its
+own group per commit and runs to completion, so each merged commit has a finished check and its zip.
+`permissions: contents: read`.
 
 ## Rules for changing the pipeline
 
 - **Pin every third-party action to a full commit SHA with the version in a comment**, as every existing step
   does (`actions/checkout@<sha> # v7.0.1`). Never a moving tag.
+- **No `curl … | bash` installers.** Download a versioned release artifact and check it against a pinned
+  SHA-256, as the Maestro step does. Bump `MAESTRO_VERSION` and `MAESTRO_SHA256` together; take the checksum
+  from the release's `checksums_sha256.txt` and confirm it matches GitHub's digest for the asset.
 - **Least privilege.** Keep `permissions: contents: read` at the top; grant more per job only when needed.
 - **Each check stays its own job** so a failure names what broke; local npm scripts and CI commands stay the
   same commands.
