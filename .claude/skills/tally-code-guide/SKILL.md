@@ -39,6 +39,8 @@ task. Do not load unrelated references merely because they exist.
   sufficient hit area). See [ui-and-accessibility.md](references/ui-and-accessibility.md).
 - **The gate is lint, typecheck, unit, integration and architecture tests**, plus the Maestro flows when the
   change is visible in the running app. See [execution.md](references/execution.md).
+- **No comments in backend code.** Server-side code carries no JSDoc, line or block comments unless the owner
+  explicitly asks for one. See [code-style.md](references/code-style.md).
 - **Product decisions are not made in code.** Anything a story and its technical analysis leave open — backend,
   exchange-rate source, sign-in provider details — is asked, never invented. The list of known open decisions
   is in [domain.md](references/domain.md).

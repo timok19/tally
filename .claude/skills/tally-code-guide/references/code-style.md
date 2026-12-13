@@ -22,6 +22,11 @@
   amounts tied to a person, or anything [tally-sensitive-data](../../tally-sensitive-data/SKILL.md) lists.
 - **Comments.** Write code that reads without them. A comment states a constraint or a non-obvious reason,
   never narrates the code.
+- **No comments in backend code.** Server-side code — any backend service or API that runs outside the app,
+  such as a Node.js service for statement import and recurring-payment detection — carries no comments at all:
+  no JSDoc/TSDoc (`/** … */`), no `//` line comments, no block comments. Names, types and small functions carry
+  the meaning. Add a comment there only when the owner explicitly asks for it, and never strip comments that
+  are already in the tree.
 - **Formatting.** ESLint (`eslint-config-expo`) is the only configured checker; match the surrounding code
   (2 spaces, single quotes, semicolons, trailing commas, as the existing files do). If the owner adds a
   formatter, it becomes the authority.
