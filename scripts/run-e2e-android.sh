@@ -13,7 +13,7 @@ mkdir -p "$artifacts"
 # covers the app under test. With error dialogs hidden Android kills the ANR'd
 # process instead, so an ANR of this app still fails the flow.
 adb shell settings put global hide_error_dialogs 1 || exit 1
-echo "Error dialogs hidden at device time $(adb shell date '+%m-%d %H:%M:%S')"
+echo "Error dialogs hidden at device time $(adb shell "date '+%m-%d %H:%M:%S'")"
 
 adb install android/app/build/outputs/apk/release/app-release.apk || exit 1
 
