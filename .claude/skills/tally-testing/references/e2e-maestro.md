@@ -1,0 +1,47 @@
+# E2E tests with Maestro
+
+**Where:** `.maestro/*.yml`, run by `npm run test:e2e` (`maestro test .maestro`). Every flow starts with
+`appId: com.timok19.tally`. CI pins `MAESTRO_VERSION` in `.github/workflows/ci.yml`; use the same major
+locally.
+
+## Running locally
+
+1. A build of the app containing your change must be installed on a booted simulator or emulator:
+   `npx expo run:ios` / `npx expo run:android` for a development build, or the release APK that CI builds.
+   Maestro drives the installed app; it does not build it.
+2. `maestro test .maestro` for all flows, `maestro test .maestro/<flow>.yml` for one.
+3. `maestro hierarchy` prints the current view tree — use it to find the text or `id` to target instead of
+   guessing.
+
+CI runs the flows on an Android emulator (API 35, x86_64) against a release APK; iOS-only behavior
+(Apple sign-in) cannot be covered there.
+
+## Writing flows
+
+```yaml
+appId: com.timok19.tally
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Welcome to.Expo'
+    timeout: 60000
+- tapOn: 'Explore'
+- assertVisible: 'File-based routing'
+```
+
+- Start from a known state: `launchApp` with `clearState: true`, then create the data the flow needs through
+  the UI or a deep link.
+- Target elements by `id` (the React Native `testID`) when text is localized or ambiguous: `tapOn: { id:
+  'add-subscription' }`. Text selectors are regular expressions — `.` matches any character, which the
+  existing flow uses for a line break.
+- Wait for outcomes (`extendedWaitUntil`, `assertVisible`), never with fixed sleeps.
+- One flow per user journey; share setup through `runFlow` with a sub-flow file.
+- Never put real credentials in a flow. Use environment variables (`${VAR}`) supplied at run time and test
+  accounts only.
+- System dialogs (notification permission) differ per platform; handle them explicitly or pre-grant them.
+
+## When E2E is impossible
+
+A criterion that depends on something Maestro cannot drive in CI — a real Google/Apple account, a delivered
+push notification, a store purchase — gets an integration test plus a stated reason, not a fake E2E test.
