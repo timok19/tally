@@ -38,6 +38,10 @@ Nothing is vendored; `.claude/settings.json` records the pinned marketplaces and
   so a user-scope and a project-scope copy never both run. The project declares `thedotmack` pinned to the
   release commit; where `thedotmack` is already declared at user scope (unpinned), that declaration wins, the
   script installs from it, and the user-scope copy is the one that loads.
+- **Privacy.** ponytail and claude-mem record every session started here on the developer's machine. What they
+  keep, the rule against real financial data in sessions, and the per-machine opt-out
+  (`.claude/settings.local.json`) are in
+  [tally-sensitive-data](tally-sensitive-data/SKILL.md#agent-sessions-in-this-repository-record-what-they-see).
 - **Ponytail** asks for four optional settings (`/plugin configure ponytail@ponytail`): the task board
   ledger is on by default and writes under `~/.config/ponytail/`; the webhook stays empty, so nothing leaves
   the machine.

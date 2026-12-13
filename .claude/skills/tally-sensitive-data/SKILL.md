@@ -61,3 +61,36 @@ the API must be one that is safe without a secret. Raise it as an open question 
 
 Open banking (E8) brings licensing and regulatory responsibility for account data; it stays out of scope
 until the owner decides otherwise.
+
+## Agent sessions in this repository record what they see
+
+The repository enables two plugins at project scope that keep records of every Claude Code session started
+here (checked at the pinned commits, ponytail 5.4.0 and claude-mem 17.4.0):
+
+- **claude-mem** hands every tool call — what the agent reads, edits and runs, inputs and results — to a local
+  worker. An observer model turns that into observations and session summaries, stored in
+  `~/.claude-mem/claude-mem.db` (SQLite, plus a Chroma index), and screenshots from tools in
+  `~/.claude-mem/media-v1/`. Later sessions in the project get them injected. Cloud sync is opt-in;
+  anonymous usage analytics are on by default (`npx claude-mem telemetry disable`). Text inside
+  `<private>…</private>` in a prompt, tool input or tool result is removed before storage.
+- **ponytail** writes one row per session to `~/.config/ponytail/band/<project>.csv`: the session's name (its
+  sidebar title, or the first 60 characters of the first prompt), cost, tokens, turns, agent time, test result
+  and model. Its webhook is empty by default, so nothing leaves the machine.
+
+So in a session in this repository:
+
+- **Never paste or open real bank statements, e-mails, payment screenshots, tokens or passwords** — not in a
+  prompt, not as a file the agent reads, not as test output. Fixtures stay synthetic. If real data is ever
+  unavoidable, turn both plugins off first (below); `<private>` covers claude-mem only, not ponytail's first
+  prompt line.
+- **Opt out on your own machine** with `.claude/settings.local.json` (local, not committed); it overrides the
+  project's `enabledPlugins`:
+
+  ```json
+  {
+    "enabledPlugins": {
+      "ponytail@ponytail": false,
+      "claude-mem@thedotmack": false
+    }
+  }
+  ```

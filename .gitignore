@@ -47,3 +47,6 @@ example
 
 # agent output (analyses, reviews, QA reports)
 /agent-output/
+
+# local Claude Code settings (per-machine plugin opt-outs)
+.claude/settings.local.json

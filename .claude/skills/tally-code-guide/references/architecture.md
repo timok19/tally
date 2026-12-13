@@ -96,7 +96,7 @@ what makes them unit-testable without a renderer. Presentation never touches an 
 
 ## Enforcement
 
-`.dependency-cruiser.cjs` (on branch `ci/github-actions-pipeline` until it merges) already forbids cycles,
+`.dependency-cruiser.cjs` already forbids cycles,
 imports of routes, hooks/constants depending on UI, app code importing tests or devDependencies, and
 unresolvable imports. **The module and layer rules are added in the same change that creates the first module
 under `src/modules/`** — they are written out, ready to paste, in the testing skill's

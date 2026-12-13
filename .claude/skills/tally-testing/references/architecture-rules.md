@@ -1,8 +1,7 @@
 # Architecture tests with dependency-cruiser
 
 `npm run test:architecture` runs `depcruise src __tests__ --config .dependency-cruiser.cjs`. Every rule in
-`forbidden` has `severity: 'error'`, so any violation fails the job. (The config and the script arrive with
-branch `ci/github-actions-pipeline`; on a branch without them, this level does not exist yet.)
+`forbidden` has `severity: 'error'`, so any violation fails the `architecture-tests` CI job.
 
 ## Reading a failure
 
@@ -23,9 +22,9 @@ add a violating import — then remove it). A rule that cannot fail proves nothi
 // --- system level: modular monolith ---------------------------------------------------------------
 {
   name: 'modules-only-through-index',
-  comment: 'Code outside a module (routes, shared code) reaches it only through its index.ts.',
+  comment: 'App code outside a module (routes, shared code) reaches it only through its index.ts. Tests may import module internals.',
   severity: 'error',
-  from: { pathNot: '^src/modules/' },
+  from: { pathNot: ['^src/modules/', '^__tests__/'] },
   to: { path: '^src/modules/', pathNot: '^src/modules/[^/]+/index\\.tsx?$' },
 },
 {
@@ -101,6 +100,13 @@ add a violating import — then remove it). A rule that cannot fail proves nothi
   to: { path: '^src/modules/$1/infrastructure/' },
 },
 ```
+
+Tests sit outside `src/modules/` but are cruised too (`depcruise src __tests__`), so
+`modules-only-through-index` exempts `^__tests__/`: a unit test imports the domain file or use case it tests
+directly. Every other module and layer rule starts from a `^src/` path and never applies to tests. Checked on a
+throwaway copy with a fake `subscriptions` module: the test importing its `domain/` passes; a `reminders`
+adapter importing `subscriptions/domain/` fails `other-modules-only-through-index`; a shared component doing
+the same fails `shared-code-never-imports-modules` and `modules-only-through-index`.
 
 `domain-depends-on-nothing-outward` also forbids type-only imports of npm packages in domain; that is
 intended. `no-circular` (already in the config) catches a presentation ↔ composition loop.

@@ -2,8 +2,10 @@
 
 **Where:** `__tests__/unit/`, mirroring the source path (`src/modules/subscriptions/domain/billing-cycle.ts` →
 `__tests__/unit/modules/subscriptions/domain/billing-cycle.test.ts`). Domain rules and use cases (with
-in-memory fakes of their ports) are the bulk of unit tests; they need no renderer. File names end in `.test.ts` or `.test.tsx`;
-that is what the `unit` project's `testMatch` picks up.
+in-memory fakes of their ports) are the bulk of unit tests; they need no renderer. A unit test imports the file
+under test directly (`@/modules/subscriptions/domain/billing-cycle`), not through the module's `index.ts` —
+the architecture rules exempt `__tests__/` for exactly this. File names end in `.test.ts` or `.test.tsx`; that
+is what the `unit` project's `testMatch` picks up.
 
 **What belongs here:**
 
