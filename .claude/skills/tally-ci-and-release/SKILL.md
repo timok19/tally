@@ -29,8 +29,11 @@ cancels superseded runs per ref; `permissions: contents: read`.
   echoed, never written into the artifact. Pull-request runs from forks do not get them; design for that.
 - **Never commit `ios/`, `android/`, keystores, `.p8`, `.p12` or provisioning profiles** — the
   `.gitignore` already excludes them.
-- Debug a failing job from its log first; reproduce locally with the same command. For E2E failures, the job
-  uploads `~/.maestro/tests` as the `maestro-debug` artifact.
+- Debug a failing job from its log first; reproduce locally with the same command. For E2E failures,
+  `scripts/run-e2e-android.sh` saves a screenshot, the window stack, logcat and the Maestro debug output in
+  `e2e-artifacts/`, and the job uploads that folder as the `e2e-debug` artifact. The emulator step has its own
+  15-minute timeout, because a frozen emulator can survive `adb emu kill` and would otherwise hold the job until
+  its 60-minute limit.
 
 ## What the builds are — and are not
 
