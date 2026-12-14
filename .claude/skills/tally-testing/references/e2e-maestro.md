@@ -28,14 +28,18 @@ appId: com.timok19.tally
     visible: 'Welcome to.Expo'
     timeout: 60000
 - tapOn: 'Explore'
-- assertVisible: 'File-based routing'
+# iOS reads each collapsible row as one element labelled "Forward, File-based routing".
+- assertVisible: '.*File-based routing'
 ```
 
 - Start from a known state: `launchApp` with `clearState: true`, then create the data the flow needs through
   the UI or a deep link.
 - Target elements by `id` (the React Native `testID`) when text is localized or ambiguous: `tapOn: { id:
-  'add-subscription' }`. Text selectors are regular expressions — `.` matches any character, which the
-  existing flow uses for a line break.
+  'add-subscription' }`. Text selectors are regular expressions matched against the whole text — `.` matches any
+  character, which the existing flow uses for the non-breaking space in `Welcome to Expo`.
+- iOS merges a pressable row and its children into one element with a combined label (`Forward, File-based
+  routing`), while Android keeps each text separate. A text selector that must work on both matches the end of
+  the label (`'.*File-based routing'`) or the row gets a `testID`.
 - Wait for outcomes (`extendedWaitUntil`, `assertVisible`), never with fixed sleeps.
 - One flow per user journey; share setup through `runFlow` with a sub-flow file.
 - Never put real credentials in a flow. Use environment variables (`${VAR}`) supplied at run time and test
