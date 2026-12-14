@@ -29,7 +29,7 @@
 - Hit areas at least 44×44 pt (`hitSlop` where the visual is smaller).
 - Text scales with the system font size; layouts must not clip at large sizes.
 - Information is never carried by color alone (overdue, price increase).
-- Give stable `testID`s to elements tests and Maestro flows target; they double as accessibility anchors.
+- Give stable `testID`s to elements tests target; they double as accessibility anchors.
 
 ## Performance
 

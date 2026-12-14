@@ -1,28 +1,25 @@
 <!--
 Sync Impact Report
 ==================
-Version change: unversioned template → 1.0.0 (initial ratification)
-Modified principles: none (first version). Template placeholders replaced by:
-  I. Modular Monolith, Clean Architecture Inside
-  II. Four Test Levels and the CI Gate
-  III. Continuous Native Generation
-  IV. Sensitive Financial Data
-  V. Simplicity and Surgical Changes
-  VI. The Czech Backlog Is the Authority
-  VII. Language
-Added sections: principles VI and VII (template had five slots); Open Product Decisions
-  (fills the [SECTION_2_NAME] slot); Governance filled in.
-Removed sections: [SECTION_3_NAME] slot. The owner asked for one extra section only, and the
-  quality gate it would have held is Principle II.
+Version change: 1.0.0 → 2.0.0 (MAJOR: Principle II redefined)
+Modified principles:
+  II. Four Test Levels and the CI Gate → II. Three Test Levels and the CI Gate. Maestro E2E is no
+    longer a test level: the E2E job and the Android emulator it needed were using up the GitHub
+    Actions minutes, so the owner removed the flows and the job. The levels are unit, integration
+    and architecture; the CI builds run on pushes to `main` and on demand, not on pull requests,
+    because they are most of the remaining minutes.
+  VII. Language: "QA catalogues" dropped; the E2E scenario catalogues they meant no longer exist.
+Added sections: none.
+Removed sections: none.
 Templates requiring updates (not edited here):
+  ✅ .specify/templates/*: no E2E or Maestro content.
   ⚠ .specify/templates/plan-template.md: "Constitution Check" holds only the generic
     "[Gates determined based on constitution file]"; list one gate per Principle I-VII.
   ⚠ .specify/templates/tasks-template.md: says tests are "OPTIONAL - only if tests requested"
-    (lines 12, 83, 109, 131); conflicts with Principle II (every acceptance criterion is tested).
+    (lines 83, 109, 131); conflicts with Principle II (every acceptance criterion is tested).
   ⚠ .specify/templates/spec-template.md: "Input" is a free user description; Principle VI needs
     the backlog story from spec/ as input and its acceptance criteria carried over unchanged.
-  ✅ .specify/templates/checklist-template.md: no constitution-dependent content.
-  ✅ .claude/skills/tally-code-guide: holds the detailed rules; constitution points at it.
+  ✅ .claude/skills: test levels, gates and the QA skills updated to three levels.
 Follow-up TODOs: none; no placeholder deferred.
 -->
 # tally Constitution
@@ -44,12 +41,12 @@ MUST enforce these rules from the first module on.
 Rationale: one app keeps delivery simple; inward dependencies keep business rules testable
 without a device.
 
-### II. Four Test Levels and the CI Gate
+### II. Three Test Levels and the CI Gate
 
-tally has four test levels: Jest unit tests, Jest integration tests (React Native Testing Library,
-`expo-router/testing-library`), Maestro E2E flows and dependency-cruiser architecture tests. Every
-acceptance criterion MUST have a test. CI MUST run Lint → Tests → Build, and a red gate MUST block
-merge.
+tally has three test levels: Jest unit tests, Jest integration tests (React Native Testing Library,
+`expo-router/testing-library`) and dependency-cruiser architecture tests. Every acceptance
+criterion MUST have a test. CI MUST run Lint → Tests → Build, the build on pushes to `main` and on
+demand, and a red gate MUST block merge.
 
 ### III. Continuous Native Generation
 
@@ -79,8 +76,8 @@ criterion. Open product decisions MUST be asked of the owner, never decided in c
 
 ### VII. Language
 
-Code, identifiers, comments and commit messages MUST be in English. Backlog stories, technical
-analyses and QA catalogues MUST be in Czech.
+Code, identifiers, comments and commit messages MUST be in English. Backlog stories and technical
+analyses MUST be in Czech.
 
 ## Open Product Decisions
 
@@ -105,4 +102,4 @@ verifies compliance with Principles I-VII.
 The `tally-code-guide` skill in `.claude/skills/` holds the detailed rules; this constitution points
 at it and does not restate them. If the two conflict, this constitution wins and the skill is fixed.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13
+**Version**: 2.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-14

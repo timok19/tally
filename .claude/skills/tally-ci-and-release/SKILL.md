@@ -1,6 +1,6 @@
 ---
 name: tally-ci-and-release
-description: "Explains and changes tally's GitHub Actions pipeline (.github/workflows/ci.yml): the lint, unit, integration, architecture and Maestro E2E jobs, the unsigned Android APK and iOS simulator builds, the packaged zip artifact, action pinning, and the path towards signed store builds. Use when a CI job fails, when the pipeline needs a new step or job, when asked how to get a build of tally, or when preparing release signing or EAS. Do not use for writing the tests themselves (tally-testing) or for app code."
+description: "Explains and changes tally's GitHub Actions pipeline (.github/workflows/ci.yml): the lint, unit, integration and architecture jobs, the unsigned Android APK and iOS simulator builds, the packaged zip artifact, action pinning, and the path towards signed store builds. Use when a CI job fails, when the pipeline needs a new step or job, when asked how to get a build of tally, or when preparing release signing or EAS. Do not use for writing the tests themselves (tally-testing) or for app code."
 ---
 
 # tally CI and release builds
@@ -11,13 +11,19 @@ the authority; this is the map:
 | Stage | Jobs | What runs |
 |---|---|---|
 | 1 | `lint` | `npm ci`, `npm run lint`, `npm run typecheck` |
-| 2 (needs lint) | `unit-tests`, `integration-tests`, `architecture-tests`, `e2e-tests` | the Jest projects with `--ci`, depcruise, and Maestro on an Android emulator (API 35, x86_64) against a release APK built for x86_64 |
-| 3 (needs all tests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` on macOS |
-| 4 | `package` | one artifact `tally-<version>-<sha7>.zip` with `tally.apk` and `tally.app` |
+| 2 (needs lint) | `unit-tests`, `integration-tests`, `architecture-tests` | the Jest projects with `--ci`, and depcruise |
+| 3 (needs all tests; not on pull requests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` on macOS |
+| 4 (needs both builds) | `package` | one artifact `tally-<version>-<sha7>.zip` with `tally.apk` and `tally.app` |
 
-Versions live in the workflow `env` (`NODE_VERSION`, `JAVA_VERSION`, `MAESTRO_VERSION` with its
-`MAESTRO_SHA256`). `concurrency` cancels superseded runs only for pull requests; every push to `main` gets its
-own group per commit and runs to completion, so each merged commit has a finished check and its zip.
+The build jobs carry `if: github.event_name != 'pull_request'`: they run on pushes to `main` and on manual runs
+(`workflow_dispatch`), and `package` is skipped with them. A pull request gets builds only when someone runs the
+workflow by hand on its branch (*Actions → CI → Run workflow*, or `gh workflow run ci.yml --ref <branch>`). The
+builds are most of the CI minutes, and macOS minutes count 10× on a private repository (Build iOS ≈ 23 min,
+Build Android ≈ 39 min, each test job about 1 min), so keep them off pull requests.
+
+Versions live in the workflow `env` (`NODE_VERSION`, `JAVA_VERSION`). `concurrency` cancels superseded runs
+only for pull requests; every push to `main` gets its own group per commit and runs to completion, so each
+merged commit has a finished check and its zip.
 `permissions: contents: read`.
 
 ## Rules for changing the pipeline
@@ -25,8 +31,8 @@ own group per commit and runs to completion, so each merged commit has a finishe
 - **Pin every third-party action to a full commit SHA with the version in a comment**, as every existing step
   does (`actions/checkout@<sha> # v7.0.1`). Never a moving tag.
 - **No `curl … | bash` installers.** Download a versioned release artifact and check it against a pinned
-  SHA-256, as the Maestro step does. Bump `MAESTRO_VERSION` and `MAESTRO_SHA256` together; take the checksum
-  from the release's `checksums_sha256.txt` and confirm it matches GitHub's digest for the asset.
+  SHA-256 kept in the workflow `env` next to its version; bump the two together, and take the checksum from the
+  release's published checksums and confirm it matches GitHub's digest for the asset.
 - **Least privilege.** Keep `permissions: contents: read` at the top; grant more per job only when needed.
 - **Each check stays its own job** so a failure names what broke; local npm scripts and CI commands stay the
   same commands.
@@ -34,11 +40,7 @@ own group per commit and runs to completion, so each merged commit has a finishe
   echoed, never written into the artifact. Pull-request runs from forks do not get them; design for that.
 - **Never commit `ios/`, `android/`, keystores, `.p8`, `.p12` or provisioning profiles** — the
   `.gitignore` already excludes them.
-- Debug a failing job from its log first; reproduce locally with the same command. For E2E failures,
-  `scripts/run-e2e-android.sh` saves a screenshot, the window stack, logcat and the Maestro debug output in
-  `e2e-artifacts/`, and the job uploads that folder as the `e2e-debug` artifact. The emulator step has its own
-  15-minute timeout, because a frozen emulator can survive `adb emu kill` and would otherwise hold the job until
-  its 60-minute limit.
+- Debug a failing job from its log first; reproduce locally with the same command.
 
 ## What the builds are — and are not
 

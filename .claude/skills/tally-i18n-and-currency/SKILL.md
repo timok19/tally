@@ -56,4 +56,3 @@ description: "Guides localization and money display in tally (epics E3 and E4): 
 - Unit: formatting per locale (`cs-CZ`: `1 234,50 Kč` uses non-breaking spaces — assert with the exact
   characters), plural forms, conversion and rounding, zero- and three-decimal currencies.
 - Integration: a screen renders totals in the chosen display currency with a fake rate provider.
-- E2E: one Maestro flow per supported language is enough to catch untranslated screens.

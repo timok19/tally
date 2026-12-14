@@ -38,7 +38,7 @@ the API must be one that is safe without a secret. Raise it as an open question 
 
 ## Never
 
-- A secret in `EXPO_PUBLIC_*`, `app.json`, source code, tests, Maestro flows or the git history.
+- A secret in `EXPO_PUBLIC_*`, `app.json`, source code, tests or the git history.
   `EXPO_PUBLIC_*` values are inlined into the bundle as plain text.
 - Sensitive data in `console.*`, crash reports, analytics events, notification bodies shown on a locked
   screen without the user choosing it, or error messages shown to the user.

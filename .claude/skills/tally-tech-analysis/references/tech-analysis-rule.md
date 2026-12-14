@@ -37,7 +37,7 @@ nesmí logovat, jak je uživatel smaže.}
 {Každá chybová situace z user story a další technické: co uživatel uvidí, co se zaloguje.}
 
 ### Testy
-{Pro každé akceptační kritérium: unit / integrační / E2E (Maestro) — co se ověří a proč daná úroveň.
+{Pro každé akceptační kritérium: unit / integrační — co se ověří a proč daná úroveň.
 Případná nová architektonická pravidla pro dependency-cruiser.}
 
 ### Otevřené otázky

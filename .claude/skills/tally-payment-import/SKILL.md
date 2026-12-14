@@ -58,6 +58,4 @@ path, with progress and cancel.
   statement, a malformed file); detection against hand-built transaction series (exact monthly, monthly with
   one late payment, price increase, two subscriptions at the same merchant, noise that must not match).
 - Integration: import screen → parser → candidate list with a fake picker.
-- E2E: Maestro can import a synthetic statement only if the file is on the device; if the flow cannot place
-  it there in CI, state that and rely on integration tests.
 - Fixtures are synthetic: no real names, IBANs, card numbers or e-mail addresses, ever.

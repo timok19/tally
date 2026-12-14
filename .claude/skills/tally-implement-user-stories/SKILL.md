@@ -66,14 +66,14 @@ Not delegated. For every story:
 
 - the analysis exists and its open questions are answered or carried forward
 - the inventory lists every criterion of the story (compare it with the story yourself) and every criterion
-  has unit + integration + E2E tests, or a stated reason for a missing kind
+  has unit + integration tests, or a stated reason for a missing kind
 - `code-review.md` exists, came from an independent reviewer (`Reviewed by:` line, range reaching the last
   production commit), and has no open Blocker or Major
 - spot-check the criteria the subagent's report was vaguest about
 
 Then run the full gate from [execution.md](../tally-code-guide/references/execution.md) on the last branch —
-story N+1 can break story N's tests — plus the structure audit and, when the app changed visibly, the Maestro
-flows. For a large batch, a fresh reviewer over the whole batch range catches cross-story inconsistencies.
+story N+1 can break story N's tests — plus the structure audit. For a large batch, a fresh reviewer over the
+whole batch range catches cross-story inconsistencies.
 
 ## 5. Report
 
@@ -82,7 +82,7 @@ flows. For a large batch, a fresh reviewer over the whole batch range catches cr
 
 | Story | Analysis | Implementation | Tests | Notes |
 |---|---|---|---|---|
-| E1-002 | written | complete | unit 48 · integration 9 · e2e 3 | — |
+| E1-002 | written | complete | unit 48 · integration 9 | — |
 | E1-004 | existed | blocked | — | open question: reminder time default |
 
 **Final gate:** <real numbers from your run>

@@ -42,8 +42,8 @@ Report `blocked` with the exact question rather than choosing.
 
 **Branch / commits:** <branch, commit subjects>
 **Layers:** <done; skipped with reason>
-**Gate:** lint <…> · typecheck <…> · unit <n> · integration <n> · architecture <…> · e2e <run/not run, why>
-**Acceptance criteria:** <n> in inventory · <n> tested · <n> integration · <n> E2E — path to the table
+**Gate:** lint <…> · typecheck <…> · unit <n> · integration <n> · architecture <…>
+**Acceptance criteria:** <n> in inventory · <n> tested · <n> integration — path to the table
 **Review:** <path to code-review.md, rounds, open findings>
 **Not finished / questions:** <or "nothing">
 ```

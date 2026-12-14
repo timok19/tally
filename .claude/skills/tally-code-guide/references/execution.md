@@ -80,14 +80,9 @@ All must pass with no new warnings. Do not narrow the final run with a pattern, 
 `--testPathIgnorePatterns`; a skipped test hides the regression it was written for. Treat a flaky test as a
 finding, not as something to rerun until green.
 
-**E2E.** When the change is visible in the running app, also run the Maestro flows against a build that
-contains it — see the [testing skill](../../tally-testing/references/e2e-maestro.md). They need a simulator or
-emulator with the app installed; if none is available, say so in the report rather than claiming E2E passed.
-The CI `e2e-tests` job runs them on an Android emulator for every pull request.
-
 **Native config.** When `app.json`, a config plugin or a native dependency changed, also run
 `npx expo-doctor` and confirm a development build still compiles (`npx expo run:ios` or `run:android`, or the
 CI build jobs). Prebuild writes the gitignored `ios/` and `android/`; never commit or hand-edit them.
 
-Report the actual results: lint/typecheck outcome, test counts per Jest project, architecture result, E2E run
-or the reason it did not run, and anything that failed. A bare "done" cannot be verified.
+Report the actual results: lint/typecheck outcome, test counts per Jest project, architecture result, and
+anything that failed. A bare "done" cannot be verified.
