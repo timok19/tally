@@ -27,9 +27,14 @@ appId: com.timok19.tally
 - extendedWaitUntil:
     visible: 'Welcome to.Expo'
     timeout: 60000
-- tapOn: 'Explore'
-# iOS reads each collapsible row as one element labelled "Forward, File-based routing".
-- assertVisible: '.*File-based routing'
+# A freshly booted simulator can still be busy right after the first screen
+# appears and drop the tap, so the tap and its check are retried together.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'Explore'
+      # iOS reads each collapsible row as one element labelled "Forward, File-based routing".
+      - assertVisible: '.*File-based routing'
 ```
 
 - Start from a known state: `launchApp` with `clearState: true`, then create the data the flow needs through
@@ -40,7 +45,9 @@ appId: com.timok19.tally
 - iOS merges a pressable row and its children into one element with a combined label (`Forward, File-based
   routing`), while Android keeps each text separate. A text selector that must work on both matches the end of
   the label (`'.*File-based routing'`) or the row gets a `testID`.
-- Wait for outcomes (`extendedWaitUntil`, `assertVisible`), never with fixed sleeps.
+- Wait for outcomes (`extendedWaitUntil`, `assertVisible`), never with fixed sleeps. On a cold CI simulator a
+  tap right after launch can be lost; wrap the tap and the check that proves it worked in one `retry` block
+  rather than adding a sleep.
 - One flow per user journey; share setup through `runFlow` with a sub-flow file.
 - Never put real credentials in a flow. Use environment variables (`${VAR}`) supplied at run time and test
   accounts only.
