@@ -44,6 +44,3 @@ example
 # generated native folders
 /ios
 /android
-
-# E2E debug output (screenshots, logcat, Maestro logs)
-/e2e-artifacts/

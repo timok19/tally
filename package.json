@@ -48,8 +48,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "jest --selectProjects unit",
     "test:integration": "jest --selectProjects integration",
-    "test:architecture": "depcruise src __tests__ --config .dependency-cruiser.cjs",
-    "test:e2e": "maestro test .maestro"
+    "test:architecture": "depcruise src __tests__ --config .dependency-cruiser.cjs"
   },
   "private": true
 }
