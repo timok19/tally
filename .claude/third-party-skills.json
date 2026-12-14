@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-13",
+  "sources": [
+    {
+      "id": "superpowers",
+      "repository": "https://github.com/obra/superpowers",
+      "version": "v7.1.0",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "license_evidence": "LICENSE file at the pinned commit",
+      "kind": "claude-code-plugin",
+      "marketplace": "superpowers-dev",
+      "plugin": "superpowers",
+      "contains": "skills (brainstorming, writing-plans, executing-plans, test-driven-development, systematic-debugging, requesting/receiving-code-review, subagent-driven-development, using-git-worktrees, verification-before-completion, writing-skills, …) and a SessionStart hook"
+    },
+    {
+      "id": "ponytail",
+      "repository": "https://github.com/DietrichGebert/ponytail",
+      "version": "v5.4.0",
+      "commit": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
+      "license": "MIT",
+      "license_evidence": "LICENSE file at the pinned commit",
+      "kind": "claude-code-plugin",
+      "marketplace": "ponytail",
+      "plugin": "ponytail",
+      "contains": "skills ponytail, ponytail-review, ponytail-audit, ponytail-debt, ponytail-gain, ponytail-help, ponytail-task-to-pr, slash commands, hooks, and a cost/token band above the prompt that records sessions under ~/.config/ponytail/band/"
+    },
+    {
+      "id": "karpathy",
+      "repository": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "version": "1.0.0",
+      "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "license": "MIT (declared, no LICENSE file)",
+      "license_evidence": "README.md 'License: MIT' and .claude-plugin/plugin.json \"license\": \"MIT\"; the repository has no LICENSE file and GitHub reports no license. Formerly forrestchang/andrej-karpathy-skills (redirects).",
+      "kind": "claude-code-plugin",
+      "marketplace": "karpathy-skills-pinned",
+      "plugin": "andrej-karpathy-skills",
+      "contains": "skill karpathy-guidelines (same text the user already inlines in ~/.claude/CLAUDE.md)",
+      "marketplace_source": "./.claude/marketplaces/karpathy-skills-pinned",
+      "note": "Installed through an in-repo directory marketplace under another name: the upstream marketplace name karpathy-skills clashes with the user-scope registration of forrestchang/andrej-karpathy-skills. The project settings disable andrej-karpathy-skills@karpathy-skills so the skill is not listed twice."
+    },
+    {
+      "id": "claude-mem",
+      "repository": "https://github.com/thedotmack/claude-mem",
+      "version": "v17.4.0",
+      "commit": "86900b43ea719ccf1ed36d8a197147ab8801a27f",
+      "license": "Apache-2.0",
+      "license_evidence": "LICENSE file and plugin/.claude-plugin/plugin.json at the pinned commit",
+      "kind": "claude-code-plugin",
+      "marketplace": "thedotmack",
+      "plugin": "claude-mem",
+      "contains": "session-memory hooks (SessionStart, UserPromptSubmit, PostToolUse, Stop, …), a background worker, the mcp-search MCP server and skills",
+      "note": "Installed under its upstream id claude-mem@thedotmack, not through a renamed in-repo marketplace: Claude Code reserves plugin names starting with claude-, and one plugin id can be enabled only once, so the user-scope and project-scope copies never both run. The project declares thedotmack pinned to this commit; where a user-scope thedotmack declaration (unpinned) already exists, it wins and the project install takes that marketplace's current commit."
+    },
+    {
+      "id": "spec-kit",
+      "repository": "https://github.com/github/spec-kit",
+      "version": "v1.5.0",
+      "commit": "5e688358d1b016b4ea9ff0c06d463e0a526bdecf",
+      "license": "MIT",
+      "license_evidence": "LICENSE file at the pinned commit",
+      "kind": "project-generator",
+      "cli": "specify-cli",
+      "contains": "Specify CLI; 'specify init --integration claude' writes .specify/ and .claude/skills/speckit-*/SKILL.md (constitution, specify, plan, tasks, implement, converge, …) into the target project"
+    }
+  ]
+}
