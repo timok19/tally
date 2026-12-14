@@ -6,4 +6,5 @@ appId: com.timok19.tally
     visible: 'Welcome to.Expo'
     timeout: 60000
 - tapOn: 'Explore'
-- assertVisible: 'File-based routing'
+# iOS reads each collapsible row as one element labelled "Forward, File-based routing".
+- assertVisible: '.*File-based routing'
