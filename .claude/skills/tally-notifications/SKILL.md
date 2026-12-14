@@ -55,5 +55,6 @@ Re-check the docs for anything not listed here; trigger shapes changed between S
   covering month ends, past renewals and the scheduling window.
 - Integration: the reconciler against a fake `expo-notifications` module (in `__tests__/support/`),
   asserting the exact schedule/cancel calls after create, edit and delete.
-- That the OS actually delivers the notification at the right time is checked manually or through `adb` /
-  simulator tooling in QA, and the test report says so.
+- E2E: Maestro can verify the in-app settings and permission flows; that the OS actually delivers the
+  notification at the right time is checked manually or through `adb` / simulator tooling in QA, and the
+  test report says so.

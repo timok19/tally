@@ -85,7 +85,7 @@ other one only through its `index.ts`.
 - Every screen has loading, empty, error and offline states; forms validate with the domain rules.
 - Themed, localizable, accessible — see
   [ui-and-accessibility.md](../tally-code-guide/references/ui-and-accessibility.md). Give stable `testID`s
-  to elements tests will target.
+  to elements Maestro will target.
 - Unit tests for view logic and components inside a provider built from fakes; integration tests through
   `renderRouter` for navigation.
 
@@ -108,8 +108,8 @@ other one only through its `index.ts`.
 
 ## 7. Acceptance-criterion tests, written by an independent agent
 
-**Every acceptance criterion is tested — no exceptions.** Each gets a unit test, plus an integration test
-wherever that kind of test is possible. **You do not write these tests.**
+**Every acceptance criterion is tested — no exceptions.** Each gets a unit test, plus an integration test and
+a Maestro E2E flow wherever that kind of test is possible. **You do not write these tests.**
 
 Write the criterion inventory first: `<agent-output>/<STORY-CODE>/<STORY-CODE>.acceptance-criteria.md`, one
 numbered row per criterion, quoting the story — every **Akceptační kritéria** bullet, every main-flow step and
@@ -123,9 +123,10 @@ mistakes.
 
 Its failing tests are findings against your code: fix the production code. Change one of its tests only by
 quoting the story text that shows the test misreads it. Reconcile its table against the inventory row by row:
-a missing row goes back to the author; a missing integration test needs a real reason (no path through the
-composed app, a layer outside the slice) — "covered by the unit test" is not one. If you cannot spawn a
-subagent, stop after the inventory, commit, and report `ready for acceptance tests`.
+a missing row goes back to the author; a missing integration or E2E test needs a real reason (no path through
+the composed app, a third-party login Maestro cannot drive, a layer outside the slice) — "covered by the unit
+test" is not one. If you cannot spawn a subagent, stop after the inventory, commit, and report
+`ready for acceptance tests`.
 
 ## 8. Review, by an independent agent
 
@@ -149,11 +150,11 @@ design and the final gate stay with you.
 
 ## Final gate and report
 
-Run the gate in [execution.md](../tally-code-guide/references/execution.md). Commit anything left with the
-same message style; do not push.
+Run the gate in [execution.md](../tally-code-guide/references/execution.md), including the Maestro flows when
+the app changed visibly. Commit anything left with the same message style; do not push.
 
 Report: layers done and skipped (with reasons), native changes and whether a development build is now
-required, lint/typecheck/test/architecture results with counts, the branch and commit subjects, the
-acceptance-criterion table (criterion · unit · integration · result, with a reason beside
+required, lint/typecheck/test/architecture results with counts, E2E run or why not, the branch and commit
+subjects, the acceptance-criterion table (criterion · unit · integration · E2E · result, with a reason beside
 every missing kind) with totals, and the review: path to `code-review.md`, rounds, model, findings fixed and
 any left open.

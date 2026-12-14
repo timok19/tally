@@ -67,5 +67,6 @@ backend returns (SecureStore).
 
 - Unit: session state transitions, token refresh decisions, validation.
 - Integration: `renderRouter` with a fake auth adapter — signed-out user lands on sign-in, deep link to a
-  protected route redirects and returns after sign-in, sign-out clears state. Real Apple and Google sign-in
-  cannot run in tests; cover them through the fake adapter here and state the reason.
+  protected route redirects and returns after sign-in, sign-out clears state.
+- E2E: e-mail + password with a test account via Maestro `${VARS}` once a backend exists. Real Apple and
+  Google sign-in cannot run in CI; cover them with integration tests and state the reason.

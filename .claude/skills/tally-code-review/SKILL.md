@@ -44,7 +44,7 @@ wave before the next. Bounded errands (listing importers, enumerating folders) g
 [structure-auditor.md](../tally-code-guide/agents/structure-auditor.md).
 
 **A. Specification conformance** — walk every criterion, main-flow step and error flow to the code and the
-test that prove it; an untested criterion is a Blocker, a missing integration test without a stated
+test that prove it; an untested criterion is a Blocker, a missing integration or E2E test without a stated
 reason is a finding. Screens have the states the story and analysis name. Nothing from **Mimo rozsah** got
 built. No open question from the analysis was silently decided in code.
 
@@ -78,8 +78,9 @@ colors; no `any`, `console.log`, dead code or narrating comments; names from the
 ## 4. Verify before reporting
 
 Run the non-mutating gate: `npm run lint`, `npm run typecheck`, `npm run test:unit -- --ci`,
-`npm run test:integration -- --ci` and `npm run test:architecture`. A red gate blocks a mergeable verdict;
-report it once, do not turn each diagnostic into a finding.
+`npm run test:integration -- --ci`, `npm run test:architecture`, and the Maestro flows if a device with a
+current build is available. A red gate blocks a mergeable verdict; report it once, do not turn each
+diagnostic into a finding.
 
 Every finding must name the line, the input or state that triggers it, and what goes wrong. With subagents,
 have each surviving finding attacked by a strong worker briefed with
@@ -101,7 +102,7 @@ Write to `<agent-output>/<STORY-CODE>/code-review.md` for a story, otherwise
 ## Specification conformance
 | Acceptance criterion | Status | Evidence |
 |---|---|---|
-| <criterion> | met / partial / missing | `src/.../file.ts:42`, `__tests__/.../x.test.tsx:17` |
+| <criterion> | met / partial / missing | `src/.../file.ts:42`, `__tests__/.../x.test.tsx:17`, `.maestro/x.yml` |
 
 ## Findings
 ### 1. [Blocker] <one line>

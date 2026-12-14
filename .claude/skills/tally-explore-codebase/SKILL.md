@@ -1,6 +1,6 @@
 ---
 name: tally-explore-codebase
-description: "Investigates how existing tally app code under src/, __tests__/ or the CI workflow actually works or where it lives, then answers in two or three sentences with file:line pointers. Use for questions such as where a screen or route is defined, which module owns behavior, whether the app already does something, or how a test or CI step works today. Read-only and descriptive: do not use to change code or to answer how code ought to be structured; conventions belong to tally-code-guide."
+description: "Investigates how existing tally app code under src/, __tests__/, .maestro/ or the CI workflow actually works or where it lives, then answers in two or three sentences with file:line pointers. Use for questions such as where a screen or route is defined, which module owns behavior, whether the app already does something, or how a test or CI step works today. Read-only and descriptive: do not use to change code or to answer how code ought to be structured; conventions belong to tally-code-guide."
 ---
 
 # Explore the tally Codebase
@@ -10,9 +10,9 @@ then say what you found in **two or three short sentences** with `path/file.tsx:
 
 Use the [code guide](../tally-code-guide/SKILL.md) and its
 [repo-map](../tally-code-guide/references/repo-map.md) as your map: routes are in `src/app/`, business
-modules in `src/modules/<module>/` once they exist, shared UI in `src/components/`, tests in `__tests__/`, the
-pipeline in `.github/workflows/ci.yml`. The map is a snapshot — confirm a path before citing it. Skip
-`node_modules/`, `ios/`, `android/` and `.expo/`.
+modules in `src/modules/<module>/` once they exist, shared UI in `src/components/`, tests in `__tests__/`, E2E flows
+in `.maestro/`, the pipeline in `.github/workflows/ci.yml`. The map is a snapshot — confirm a path before
+citing it. Skip `node_modules/`, `ios/`, `android/` and `.expo/`.
 
 ## The answer format is the point
 

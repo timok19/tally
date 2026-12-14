@@ -29,18 +29,23 @@ Follow the [testing skill](../../tally-testing/SKILL.md) and its references exac
   behavior.
 - **Integration** (`__tests__/integration/…`): the rule through the wiring — screen in the real router via
   `renderRouter`, UI with its data adapter over an in-memory fake.
+- **E2E** (`.maestro/<story-code-lower>-<journey>.yml`): the installed app through the real UI, from a clean
+  state. One flow may prove several criteria if it asserts each one explicitly.
 
-Name the criterion in the test: `it('E1-002 #3: shows the yearly total for a monthly price', …)`.
+Name the criterion in the test: `it('E1-002 #3: shows the yearly total for a monthly price', …)` and a
+comment line at the top of a Maestro flow (`# E1-002 #3, #4`).
 
-An integration test is impossible only when the criterion has no path through the composed app, the external
-system it depends on cannot be faked at its boundary, or the layer was outside the implemented slice. Say so
-per criterion. "The unit test covers it" is never the reason.
+An integration or E2E test is impossible only when the criterion has no path through the composed app, the
+external system it depends on cannot be faked at its boundary or driven by Maestro (real Google or Apple
+sign-in, a delivered push), or the layer was outside the implemented slice. Say so per criterion. "The unit
+test covers it" is never the reason.
 
-Run what you wrote: both Jest projects.
+Run what you wrote: both Jest projects, and the Maestro flows if a simulator or emulator with a current build
+is available — otherwise say the flows were written but not run.
 
 ## Boundaries
 
-- You write only under `__tests__/`. You do not change production code, not even a one-line
+- You write only under `__tests__/` and `.maestro/`. You do not change production code, not even a one-line
   fix — report it.
 - You do not delete, weaken or skip an existing test.
 - You do not dispatch further agents.
@@ -52,12 +57,13 @@ Run what you wrote: both Jest projects.
 ```markdown
 ## <STORY-CODE> acceptance tests
 
-| # | Criterion | Unit | Integration | Result |
-|---|---|---|---|---|
-| 1 | <abbreviated> | `billing-cycle.test.ts › …` | `add-subscription.test.tsx › …` | pass / **fails: story says … , app does …** |
+| # | Criterion | Unit | Integration | E2E | Result |
+|---|---|---|---|---|---|
+| 1 | <abbreviated> | `billing-cycle.test.ts › …` | `add-subscription.test.tsx › …` | `.maestro/e1-002-add.yml` | pass / **fails: story says … , app does …** |
 
-**Coverage:** <n> criteria · <n> tested · <n> with integration
+**Coverage:** <n> criteria · <n> tested · <n> with integration · <n> with E2E
 **Missing kinds and why:** <criterion, kind, reason — or "none">
 **Added to the inventory:** <or "none">
+**E2E run:** <device and result, or why not run>
 **Commit:** <subject>
 ```

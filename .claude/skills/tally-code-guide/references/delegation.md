@@ -22,7 +22,7 @@ work sequentially, it stays sequential.
 |---|---|
 | Locating code, tracing an import path, gathering file:line evidence | Technical analysis, planning, dependency ordering |
 | Mechanical, fully specified edits to named files | Implementing a story or a layer, where the story has to be interpreted |
-| Running commands and reporting raw results — lint, tests, depcruise | Code review and deciding whether findings are real |
+| Running commands and reporting raw results — lint, tests, depcruise, Maestro | Code review and deciding whether findings are real |
 | Summarizing a document or diff you will verify anyway | Resolving contradictions between story, analysis and specification |
 
 What matters is how much judgment the task contains, not its size.

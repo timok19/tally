@@ -1,22 +1,24 @@
 ---
 name: tally-testing
-description: "Defines and applies tally's three test levels: Jest unit tests, Jest integration tests with React Native Testing Library and expo-router/testing-library, and dependency-cruiser architecture rules, including the known setup gotchas of this Expo SDK. Use when writing, fixing, or choosing tests for tally code, when a Jest or depcruise run fails, or when deciding which level should prove a behavior. Do not use for QA-checking a running app (tally-qa-ac-check)."
+description: "Defines and applies tally's four test levels: Jest unit tests, Jest integration tests with React Native Testing Library and expo-router/testing-library, Maestro end-to-end flows, and dependency-cruiser architecture rules, including the known setup gotchas of this Expo SDK. Use when writing, fixing, or choosing tests for tally code, when a Jest, Maestro or depcruise run fails, or when deciding which level should prove a behavior. Do not use for picking E2E scenarios from stories (tally-qa-scenarios) or for QA-checking a running app (tally-qa-ac-check)."
 ---
 
 # Testing tally
 
-Three levels, each in its own place and each run by its own npm script and CI job:
+Four levels, each in its own place and each run by its own npm script and CI job:
 
 | Level | Lives in | Run | Proves |
 |---|---|---|---|
 | Unit | `__tests__/unit/**/*.test.ts(x)` | `npm run test:unit` | A rule in isolation: a calculation, a validation, a hook, one component |
 | Integration | `__tests__/integration/**/*.test.ts(x)` | `npm run test:integration` | Pieces wired together: a screen inside the real router, storage adapters with their callers, navigation |
+| E2E | `.maestro/*.yml` | `npm run test:e2e` | The installed app on a simulator/emulator, through the real UI |
 | Architecture | `.dependency-cruiser.cjs` | `npm run test:architecture` | Module boundaries, Clean Architecture layer direction, import rules between folders and packages |
 
 Read the reference for the level you are working on:
 
 - [references/unit.md](references/unit.md)
 - [references/integration.md](references/integration.md)
+- [references/e2e-maestro.md](references/e2e-maestro.md)
 - [references/architecture-rules.md](references/architecture-rules.md)
 
 ## Rules for every level

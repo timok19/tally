@@ -37,8 +37,8 @@ task. Do not load unrelated references merely because they exist.
   [tally-sensitive-data](../tally-sensitive-data/SKILL.md).
 - **Every user-visible string is localizable** and every interactive element is accessible (label, role,
   sufficient hit area). See [ui-and-accessibility.md](references/ui-and-accessibility.md).
-- **The gate is lint, typecheck, unit, integration and architecture tests.** See
-  [execution.md](references/execution.md).
+- **The gate is lint, typecheck, unit, integration and architecture tests**, plus the Maestro flows when the
+  change is visible in the running app. See [execution.md](references/execution.md).
 - **No comments in backend code.** Server-side code carries no JSDoc, line or block comments unless the owner
   explicitly asks for one. See [code-style.md](references/code-style.md).
 - **Product decisions are not made in code.** Anything a story and its technical analysis leave open — backend,
@@ -58,7 +58,7 @@ task. Do not load unrelated references merely because they exist.
 | Screens, components, theming, accessibility, performance | [ui-and-accessibility.md](references/ui-and-accessibility.md) |
 | Branches, dirty work, commits, the verification gate, reporting | [execution.md](references/execution.md) |
 | Spawning subagents: how many at once, which model | [delegation.md](references/delegation.md) |
-| Unit, integration and architecture tests | [tally-testing](../tally-testing/SKILL.md) |
+| Unit, integration, E2E and architecture tests | [tally-testing](../tally-testing/SKILL.md) |
 | Briefing a worker for a role several workflows share | [agents/structure-auditor.md](agents/structure-auditor.md), [agents/code-locator.md](agents/code-locator.md) |
 
 When a task spans several rows, read all of them. An implementation or review always reads
@@ -76,7 +76,7 @@ any subagent.
 | Review code against story and guide | [tally-code-review](../tally-code-review/SKILL.md) |
 | Explain current code, with file:line | [tally-explore-codebase](../tally-explore-codebase/SKILL.md) |
 | Test conventions and writing tests | [tally-testing](../tally-testing/SKILL.md) |
-| QA a story on a device | [tally-qa-ac-check](../tally-qa-ac-check/SKILL.md) |
+| Choose E2E scenarios / write Maestro flows / QA a story on a device | [tally-qa-scenarios](../tally-qa-scenarios/SKILL.md), [tally-qa-tests](../tally-qa-tests/SKILL.md), [tally-qa-ac-check](../tally-qa-ac-check/SKILL.md) |
 | Expo, CNG, config plugins, dev builds, EAS | [tally-expo-development](../tally-expo-development/SKILL.md) |
 | CI pipeline and release builds | [tally-ci-and-release](../tally-ci-and-release/SKILL.md) |
 | Secrets, tokens, bank and email data | [tally-sensitive-data](../tally-sensitive-data/SKILL.md) |

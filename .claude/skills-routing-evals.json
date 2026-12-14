@@ -164,7 +164,8 @@
       "expected_primary_skill": "tally-testing",
       "expected_supporting_skills": [],
       "must_not_be_primary": [
-        "tally-explore-codebase"
+        "tally-explore-codebase",
+        "tally-qa-tests"
       ],
       "reason": "Jest/Reanimated mock gotcha."
     },
@@ -183,13 +184,39 @@
       "reason": "Architecture test level."
     },
     {
+      "id": "qa-scenarios-epic",
+      "category": "positive",
+      "prompt": "Which end-to-end journeys should we automate for the MVP epic?",
+      "expected_primary_skill": "tally-qa-scenarios",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-qa-tests",
+        "tally-testing"
+      ],
+      "reason": "Selecting scenarios, not writing flows."
+    },
+    {
+      "id": "qa-tests-maestro",
+      "category": "positive",
+      "prompt": "Write the Maestro flows for scenarios E1-S01 and E1-S02.",
+      "expected_primary_skill": "tally-qa-tests",
+      "expected_supporting_skills": [
+        "tally-testing"
+      ],
+      "must_not_be_primary": [
+        "tally-qa-scenarios",
+        "tally-qa-ac-check"
+      ],
+      "reason": "Implementing flows from the catalogue."
+    },
+    {
       "id": "qa-ac-check",
       "category": "positive",
       "prompt": "QA story E1-002 on the simulator and tell me which acceptance criteria pass.",
       "expected_primary_skill": "tally-qa-ac-check",
       "expected_supporting_skills": [],
       "must_not_be_primary": [
-        "tally-testing",
+        "tally-qa-tests",
         "tally-code-review"
       ],
       "reason": "Acceptance check against the running app."
@@ -224,14 +251,14 @@
     {
       "id": "ci-failing-job",
       "category": "positive",
-      "prompt": "The build-android job in GitHub Actions fails at the Gradle assembleRelease step. Help me fix the workflow.",
+      "prompt": "The e2e-android job in GitHub Actions times out waiting for the emulator. Help me fix the workflow.",
       "expected_primary_skill": "tally-ci-and-release",
       "expected_supporting_skills": [
-        "tally-expo-development"
+        "tally-testing"
       ],
       "must_not_be_primary": [
-        "tally-expo-development",
-        "tally-implement-full"
+        "tally-qa-tests",
+        "tally-expo-development"
       ],
       "reason": "Pipeline change."
     },
