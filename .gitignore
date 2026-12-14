@@ -50,6 +50,3 @@ example
 
 # local Claude Code settings (per-machine plugin opt-outs)
 .claude/settings.local.json
-
-# E2E debug output (screenshots, logcat, Maestro logs)
-/e2e-artifacts/

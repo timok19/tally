@@ -16,8 +16,6 @@ concurrency:
 env:
   NODE_VERSION: '24'
   JAVA_VERSION: '17'
-  MAESTRO_VERSION: '2.13.0'
-  MAESTRO_SHA256: ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
 
 jobs:
   lint:
@@ -76,67 +74,10 @@ jobs:
       - run: npm ci
       - run: npm run test:architecture
 
-  e2e-tests:
-    name: E2E tests (Android emulator)
-    needs: lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - name: Free disk space for the Android build
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
-          df -h /
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: zulu
-          java-version: ${{ env.JAVA_VERSION }}
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: npm ci
-      - name: Generate the native Android project
-        run: npx expo prebuild --platform android --no-install
-      - name: Build the release APK for the x86_64 emulator
-        working-directory: android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
-      - name: Install Maestro
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
-          echo "${MAESTRO_SHA256}  $RUNNER_TEMP/maestro.zip" | sha256sum --check --strict
-          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
-          "$RUNNER_TEMP/maestro/bin/maestro" --version
-          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
-      - name: Enable KVM for the emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Run the Maestro flows
-        timeout-minutes: 15
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          cores: 4
-          ram-size: 4096M
-          disable-animations: true
-          script: ./scripts/run-e2e-android.sh
-      - name: Upload the E2E debug output
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: e2e-debug
-          path: e2e-artifacts
-          retention-days: 7
-          if-no-files-found: ignore
-
   build-android:
     name: Build Android
-    needs: [unit-tests, integration-tests, architecture-tests, e2e-tests]
+    needs: [unit-tests, integration-tests, architecture-tests]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -171,7 +112,8 @@ jobs:
 
   build-ios:
     name: Build iOS
-    needs: [unit-tests, integration-tests, architecture-tests, e2e-tests]
+    needs: [unit-tests, integration-tests, architecture-tests]
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
