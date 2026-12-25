@@ -2,6 +2,7 @@ import addonA11y from '@storybook/addon-a11y';
 import { definePreview } from '@storybook/react-native-web-vite';
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Space } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,9 +47,11 @@ export default definePreview({
   decorators: [
     (Story, { globals }) => (
       <ThemePreferenceProvider key={globals.theme} initialPreference={globals.theme}>
-        <Canvas>
-          <Story />
-        </Canvas>
+        <SafeAreaProvider>
+          <Canvas>
+            <Story />
+          </Canvas>
+        </SafeAreaProvider>
       </ThemePreferenceProvider>
     ),
   ],
