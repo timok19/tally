@@ -63,9 +63,9 @@ Two kinds of specification live in the repository and do different jobs. Neither
 
 When Spec Kit is used for a story, `/speckit-specify` takes the story file as its input and the feature folder
 name carries the story code (`specs/001-e1-002-add-subscription/`); any conflict between the two is resolved
-in the backlog story, then re-run. `.specify/memory/constitution.md` is still the unfilled template — filling it
-(`/speckit-constitution`) is a person's call; when filled it should point at the code guide rather than restate
-it. The tally skills never read `specs/` as a source of acceptance criteria.
+in the backlog story, then re-run. `.specify/memory/constitution.md` is ratified (v1.0.0) and wins over the code
+guide on conflict; only the owner amends it, through `/speckit-constitution`. The tally skills never read `specs/`
+as a source of acceptance criteria.
 
 `agent-output/<STORY-CODE>/` holds everything agents write about one story: `<STORY-CODE>.tech.md`,
 `<STORY-CODE>.acceptance-criteria.md`, `code-review.md`, `<STORY-CODE>.qa-*.md`. Batch plans go under
