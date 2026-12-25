@@ -171,7 +171,7 @@ flowchart TD
   S13 --> S15[S15 Účet]
 ```
 
-Po prvním spuštění uživatel projde onboardingem jen jednou; přihlášený jde rovnou na Přehled. Tlačítko + je na Přehledu i v seznamu Předplatná.
+Po prvním spuštění uživatel projde onboardingem jen jednou; přihlášený jde rovnou na Přehled. Tlačítko + je v horní liště Přehledu i seznamu Předplatná.
 
 ### Společná pravidla pro všechny screeny
 
@@ -181,7 +181,7 @@ Každý screen níže má stejnou strukturu: účel, obsah a komponenty, akce a 
 - **Načítání:** skeleton místo spinneru; data z cache se zobrazí hned a obnoví se na pozadí. Spinner jen v tlačítku během odesílání.
 - **Chyby:** chyba akce = toast dole (3 s); chyba načtení bez cache = karta s ikonou, krátkým textem a tlačítkem Zkusit znovu.
 - **Offline:** lišta pod horní lištou „Jste offline, zobrazujeme poslední data“. Úpravy jsou offline neaktivní [P].
-- **Formuláře:** chyba se zobrazí pod polem po jeho opuštění nebo po klepnutí na Uložit; primární tlačítko je neaktivní, dokud chybí povinná pole.
+- **Formuláře:** chyba se zobrazí pod polem po jeho opuštění nebo po klepnutí na Uložit; primární tlačítko je aktivní i s nevyplněnými povinnými poli, klepnutí ukáže chyby a posune formulář na první z nich. Výjimky: S3 bez souhlasu s podmínkami, smazání účtu bez napsaného DELETE a ukládání offline.
 - **Formáty:** částky podle jazyka („259 Kč“, „9,99 €“, „$9.99“), data relativně do 7 dní („zítra“, „za 3 dny“), jinak „12. 1.“ nebo „12. 1. 2027“.
 - **Přístupnost:** dotykové plochy min. 44 × 44 bodů, podpora dynamické velikosti písma, popisky pro čtečky obrazovky, kontrast podle WCAG AA ve světlém i tmavém režimu.
 - **Předpoklady použité ve specifikaci [P]:** nic otevřeného nezbývá, vše je rozhodnuté (účet s cloudem, angličtina výchozí + čeština, výchozí měna CZK se změnou, MVP zdarma, jen opakovaná předplatná).
@@ -368,12 +368,12 @@ Každý screen níže má stejnou strukturu: účel, obsah a komponenty, akce a 
 
 **Obsah a komponenty**
 
-- Horní lišta: pozdrav nebo název měsíce, vpravo avatar (→ S13).
+- Horní lišta: pozdrav nebo název měsíce, vpravo tlačítko + (→ S11) a avatar (→ S13).
 - Hlavní karta: měsíční součet v hlavní měně (velké číslo), pod ním roční součet a počet aktivních předplatných.
 - Upozornění na konec trialu (zvýrazněná karta, pokud nějaký končí do 7 dní): „Trial Disney+ končí za 2 dny“.
 - Sekce Nejbližší platby: 5 položek (logo, název, částka, relativní datum „zítra“, „za 3 dny“), odkaz Zobrazit vše (→ S9).
 - Sekce Podle kategorií: pruhový graf, kategorie s částkou a podílem.
-- FAB tlačítko + vpravo dole. Spodní tab bar: Přehled / Předplatná / Nastavení.
+- Spodní tab bar: Přehled / Předplatná / Nastavení.
 
 **Akce a navigace**
 
@@ -396,11 +396,11 @@ Každý screen níže má stejnou strukturu: účel, obsah a komponenty, akce a 
 
 **Obsah a komponenty**
 
-- Horní lišta s nadpisem Předplatná a vyhledáváním.
+- Horní lišta s nadpisem Předplatná, vyhledáváním a tlačítkem + (→ S11).
 - Řádek s čipy filtrů: Vše / Aktivní / Trial / Pozastavené / Zrušené, tlačítko Řadit a filtr kategorie.
 - Přepínač zobrazení částek: „jak se platí“ / „měsíčně“.
 - Řádky seznamu: logo, název, kategorie, částka + interval („259 Kč / měsíc“), datum příští platby, štítek Trial / Pozastaveno.
-- Pod seznamem součet zobrazených položek. FAB +.
+- Pod seznamem součet zobrazených položek.
 
 **Akce a navigace**
 

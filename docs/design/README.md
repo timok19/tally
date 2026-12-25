@@ -26,8 +26,8 @@ Když se design změní (třeba přes Impeccable), přepište `hifi.html` a nech
 
 | Místo | Design | Specifikace | Doporučení |
 | --- | --- | --- | --- |
-| Primární tlačítko ve formuláři | Na S4, S5 a S12 je aktivní, chyby ukáže po klepnutí | Neaktivní, dokud chybí povinná pole | **Rozhodnout** před stavbou screenů. Komponenty zvládnou obojí. |
-| Tlačítko + na S8 a S9 | Plovoucí, překrývá částky v seznamu | Plovoucí | **Rozhodnout**: plovoucí, nebo + v horní liště. Zatím postavit Fab, IconButton do lišty vznikne tak jako tak. |
+| Primární tlačítko ve formuláři | Na S4, S5 a S12 je aktivní, chyby ukáže po klepnutí | Neaktivní, dokud chybí povinná pole | **Rozhodnuto:** aktivní podle designu. Klepnutí ukáže chyby u polí a posune formulář na první z nich, během odesílání má tlačítko stav načítání. Výjimky: smazání účtu (neaktivní do napsání DELETE), registrace (neaktivní bez souhlasu s podmínkami) a uložení offline. |
+| Tlačítko + na S8 a S9 | Plovoucí, překrývá částky v seznamu | Původně plovoucí, upraveno | **Rozhodnuto:** + v horní liště (IconButton v NavBar), na S8 vedle avataru, na S9 vedle řazení. `hifi.html` a screenshoty mají ještě plovoucí tlačítko, to se nestaví. |
 | Délka toastu | 2,5 s, s Vrátit 5 s | 3 s, s Vrátit 5 s | Podle specifikace |
 | Pozadí splashe | Indigo, v tmavém režimu tmavě modrá | Podle světlého/tmavého režimu | Podle designu |
 | Vzhled „podle systému“ (S13) | V prototypu přepne na světlý | Řídí se systémem | Podle specifikace |

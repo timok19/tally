@@ -171,7 +171,6 @@ export const Size = {
   segment: 34,
   logo: 40,
   logoLarge: 76,
-  fab: 56,
   switchWidth: 51,
   switchHeight: 31,
   icon: 22,
@@ -182,12 +181,10 @@ export const Shadows = {
   light: {
     card: '0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.04)',
     floating: '0 8px 24px rgba(20, 20, 40, 0.14)',
-    fab: '0 8px 20px rgba(79, 70, 229, 0.35)',
   },
   dark: {
     card: 'none',
     floating: '0 8px 24px rgba(0, 0, 0, 0.5)',
-    fab: '0 8px 20px rgba(79, 70, 229, 0.35)',
   },
 } as const;
 

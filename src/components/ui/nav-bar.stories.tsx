@@ -16,6 +16,17 @@ const meta = preview.meta({
 export const Large = meta.story({
   args: { size: 'large', right: <IconButton icon="sort" label="Sort" onPress={noop} /> },
 });
+export const LargeWithTwoActions = meta.story({
+  args: {
+    size: 'large',
+    right: (
+      <>
+        <IconButton icon="sort" label="Sort" onPress={noop} />
+        <IconButton icon="plus" label="Add subscription" onPress={noop} />
+      </>
+    ),
+  },
+});
 export const Compact = meta.story({ args: { title: 'Account', left: back } });
 export const CompactWithActions = meta.story({
   args: {
@@ -31,7 +42,12 @@ export const LargeLongCzech = meta.story({
   args: {
     title: 'Všechna moje předplatná',
     size: 'large',
-    right: <IconButton icon="sort" label="Řazení" onPress={noop} />,
+    right: (
+      <>
+        <IconButton icon="sort" label="Řazení" onPress={noop} />
+        <IconButton icon="plus" label="Přidat předplatné" onPress={noop} />
+      </>
+    ),
   },
 });
 export const CompactLongCzech = meta.story({

@@ -57,7 +57,6 @@ Platí pro všechny:
 | --- | --- | --- | --- |
 | NavBar | `.topbar` | velký titulek vlevo, malý uprostřed; akce vlevo a vpravo | S2–S5, S7–S15 |
 | TabBar | `.tabbar` | 3 záložky, aktivní; bezpečná zóna dole, rozmazané pozadí | S8, S9, S13 |
-| Fab | `.fab` | výchozí, stisknuté | S8, S9 |
 | BottomPanel | `.bottom-panel` | jedno nebo dvě tlačítka | S2, S6, S7 |
 | OfflineBar | `.offline-bar` | text podle screenu | S8–S10, S12 |
 | Banner | `.banner` | zavíratelný | S8 |
