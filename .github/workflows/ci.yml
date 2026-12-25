@@ -166,7 +166,7 @@ jobs:
       - name: Run the Maestro flows
         timeout-minutes: 30
         env:
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000'
         run: ./scripts/run-e2e-ios.sh
       - name: Upload the E2E debug output
         if: failure()
