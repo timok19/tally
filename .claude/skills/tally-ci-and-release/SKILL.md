@@ -12,7 +12,7 @@ the authority; this is the map:
 |---|---|---|
 | 1 | `lint` | `npm ci`, `npm run lint`, `npm run typecheck` |
 | 2 (needs lint) | `unit-tests`, `integration-tests`, `architecture-tests`, `e2e-android`, `e2e-ios` | the Jest projects with `--ci`, depcruise, and the Maestro flows twice at once: on an Android emulator (API 35, x86_64) against a release APK built for x86_64, and on the newest available iPhone simulator against a Release simulator build for x86_64 on an Intel macOS runner |
-| 3 (needs all tests; not on pull requests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` on macOS |
+| 3 (needs all tests; not on pull requests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` for arm64 and x86_64 on an Intel macOS runner |
 | 4 (needs both builds) | `package` | one artifact `tally-<version>-<sha7>.zip` with `tally.apk` and `tally.app` |
 
 The build jobs carry `if: github.event_name != 'pull_request'`: they run on pushes to `main` and on manual runs

@@ -217,8 +217,10 @@ jobs:
     name: Build iOS
     needs: [unit-tests, integration-tests, architecture-tests, e2e-android, e2e-ios]
     if: github.event_name != 'pull_request'
-    runs-on: macos-latest
-    timeout-minutes: 90
+    # Intel for the same reason as e2e-ios. The app is built for both arm64 and
+    # x86_64, so this takes longer than the x86_64-only E2E build.
+    runs-on: macos-26-intel
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
