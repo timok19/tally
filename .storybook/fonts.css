@@ -1,0 +1,21 @@
+/* The app embeds Inter on Android through app.json; the browser needs its own copy. */
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  src: url('../node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf');
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 500;
+  src: url('../node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf');
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 600;
+  src: url('../node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf');
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 700;
+  src: url('../node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf');
+}
