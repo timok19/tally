@@ -11,8 +11,8 @@ the authority; this is the map:
 | Stage | Jobs | What runs |
 |---|---|---|
 | 1 | `lint` | `npm ci`, `npm run lint`, `npm run typecheck` |
-| 2 (needs lint) | `unit-tests`, `integration-tests`, `architecture-tests`, `e2e-android`, `e2e-ios` | the Jest projects with `--ci`, depcruise, and the Maestro flows twice at once: on an Android emulator (API 35, x86_64) against a release APK built for x86_64, and on the newest available iPhone simulator against a Release simulator build for arm64 |
-| 3 (needs all tests; not on pull requests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` on macOS |
+| 2 (needs lint) | `unit-tests`, `integration-tests`, `architecture-tests`, `e2e-android`, `e2e-ios` | the Jest projects with `--ci`, depcruise, and the Maestro flows twice at once: on an Android emulator (API 35, x86_64) against a release APK built for x86_64, and on the newest available iPhone simulator against a Release simulator build for x86_64 on an Intel macOS runner |
+| 3 (needs all tests; not on pull requests) | `build-android`, `build-ios` | `expo prebuild`, then `./gradlew assembleRelease` on Ubuntu and `xcodebuild … -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` for arm64 and x86_64 on an Intel macOS runner |
 | 4 (needs both builds) | `package` | one artifact `tally-<version>-<sha7>.zip` with `tally.apk` and `tally.app` |
 
 The build jobs carry `if: github.event_name != 'pull_request'`: they run on pushes to `main` and on manual runs
@@ -43,8 +43,8 @@ own group per commit and runs to completion, so each merged commit has a finishe
   `scripts/run-e2e-android.sh` saves a screenshot, the window stack, logcat and the Maestro debug output in
   `e2e-artifacts/`, and `scripts/run-e2e-ios.sh` a screenshot, the simulator log and the Maestro debug output;
   each job uploads that folder as `e2e-debug-android` or `e2e-debug-ios`. The flow steps have their own
-  15-minute timeout, because a frozen emulator can survive `adb emu kill` and would otherwise hold the job until
-  its 60-minute limit.
+  timeout (15 minutes on Android, 30 on iOS), because a frozen emulator can survive `adb emu kill` and would
+  otherwise hold the job until its own limit.
 
 ## What the builds are — and are not
 
