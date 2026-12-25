@@ -1,0 +1,356 @@
+{
+  "schema_version": 1,
+  "purpose": "Cross-skill routing cases for the tally skills. expected_primary_skill is the workflow that should own the request; expected_supporting_skills may be consulted indirectly but must not replace it.",
+  "field_semantics": {
+    "expected_primary_skill": "The skill selected directly to own the user request; null means no repository skill should own it.",
+    "expected_supporting_skills": "References the primary workflow may consult without selecting them as the owning workflow.",
+    "must_not_be_primary": "Skills that must not be selected as the owning workflow for this prompt."
+  },
+  "cases": [
+    {
+      "id": "explore-tabs",
+      "category": "positive",
+      "prompt": "Where are the bottom tabs of tally defined? Just point me to the file and line.",
+      "expected_primary_skill": "tally-explore-codebase",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-code-guide",
+        "tally-implement-full"
+      ],
+      "reason": "Read-only location question about current code."
+    },
+    {
+      "id": "explore-reanimated-mock",
+      "category": "positive",
+      "prompt": "Why do our integration tests use a hand-written Reanimated mock? Show me where it is wired up, don't change anything.",
+      "expected_primary_skill": "tally-explore-codebase",
+      "expected_supporting_skills": [
+        "tally-testing"
+      ],
+      "must_not_be_primary": [
+        "tally-implement-full",
+        "tally-code-review"
+      ],
+      "reason": "Asks how existing code works."
+    },
+    {
+      "id": "guide-module-folder",
+      "category": "positive",
+      "prompt": "Where should the billing-cycle calculation for subscriptions live in tally, and may the reminders module import it directly?",
+      "expected_primary_skill": "tally-code-guide",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-explore-codebase",
+        "tally-implement-full"
+      ],
+      "reason": "Convention question, not an investigation of current code."
+    },
+    {
+      "id": "story-manual-entry",
+      "category": "positive",
+      "prompt": "Napiš user story pro ruční přidání předplatného: název služby, cena, perioda, datum příští platby.",
+      "expected_primary_skill": "tally-user-story",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-tech-analysis",
+        "tally-implement-full"
+      ],
+      "reason": "Specification-only request for a backlog story."
+    },
+    {
+      "id": "story-split-epic",
+      "category": "positive",
+      "prompt": "Split the tally currency epic into user stories for the backlog.",
+      "expected_primary_skill": "tally-user-story",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-tech-analysis",
+        "tally-i18n-and-currency"
+      ],
+      "reason": "Backlog decomposition."
+    },
+    {
+      "id": "tech-analysis-e9",
+      "category": "positive",
+      "prompt": "Write the technical analysis for story E9-001 so we know what it touches before we build it.",
+      "expected_primary_skill": "tally-tech-analysis",
+      "expected_supporting_skills": [
+        "tally-code-guide",
+        "tally-notifications"
+      ],
+      "must_not_be_primary": [
+        "tally-user-story",
+        "tally-implement-full"
+      ],
+      "reason": "Saved design artifact for an existing story."
+    },
+    {
+      "id": "implement-one-story",
+      "category": "positive",
+      "prompt": "Implement E1-002 end to end.",
+      "expected_primary_skill": "tally-implement-full",
+      "expected_supporting_skills": [
+        "tally-code-guide",
+        "tally-testing"
+      ],
+      "must_not_be_primary": [
+        "tally-implement-user-stories",
+        "tally-tech-analysis"
+      ],
+      "reason": "Single story implementation."
+    },
+    {
+      "id": "implement-ui-only",
+      "category": "positive",
+      "prompt": "For E1-003 only build the screen; the domain part is already done.",
+      "expected_primary_skill": "tally-implement-full",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-implement-user-stories",
+        "tally-code-review"
+      ],
+      "reason": "Slice request still belongs to the single implementation workflow."
+    },
+    {
+      "id": "implement-batch",
+      "category": "positive",
+      "prompt": "Implement E1-001, E1-002 and E1-004, one agent per story.",
+      "expected_primary_skill": "tally-implement-user-stories",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-implement-full"
+      ],
+      "reason": "Multiple stories with delegation."
+    },
+    {
+      "id": "review-branch",
+      "category": "positive",
+      "prompt": "Review my branch for E1-002 before I open the pull request.",
+      "expected_primary_skill": "tally-code-review",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-implement-full",
+        "tally-qa-ac-check"
+      ],
+      "reason": "Pre-merge review of code against the story."
+    },
+    {
+      "id": "review-near-miss-fix",
+      "category": "near_miss",
+      "prompt": "The review found three problems on E1-002; go fix them.",
+      "expected_primary_skill": "tally-implement-full",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-code-review"
+      ],
+      "reason": "Primary intent is changing code; a remediation, not a review."
+    },
+    {
+      "id": "testing-jest-failure",
+      "category": "positive",
+      "prompt": "npm run test:integration fails with 'Cannot read properties of undefined (reading Keyframe)' after I used FadeIn in a component. How do I fix the test setup?",
+      "expected_primary_skill": "tally-testing",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-explore-codebase",
+        "tally-qa-tests"
+      ],
+      "reason": "Jest/Reanimated mock gotcha."
+    },
+    {
+      "id": "testing-architecture-rule",
+      "category": "positive",
+      "prompt": "Add a dependency-cruiser rule so domain code in modules cannot import React Native.",
+      "expected_primary_skill": "tally-testing",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-implement-full",
+        "tally-ci-and-release"
+      ],
+      "reason": "Architecture test level."
+    },
+    {
+      "id": "qa-scenarios-epic",
+      "category": "positive",
+      "prompt": "Which end-to-end journeys should we automate for the MVP epic?",
+      "expected_primary_skill": "tally-qa-scenarios",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-qa-tests",
+        "tally-testing"
+      ],
+      "reason": "Selecting scenarios, not writing flows."
+    },
+    {
+      "id": "qa-tests-maestro",
+      "category": "positive",
+      "prompt": "Write the Maestro flows for scenarios E1-S01 and E1-S02.",
+      "expected_primary_skill": "tally-qa-tests",
+      "expected_supporting_skills": [
+        "tally-testing"
+      ],
+      "must_not_be_primary": [
+        "tally-qa-scenarios",
+        "tally-qa-ac-check"
+      ],
+      "reason": "Implementing flows from the catalogue."
+    },
+    {
+      "id": "qa-ac-check",
+      "category": "positive",
+      "prompt": "QA story E1-002 on the simulator and tell me which acceptance criteria pass.",
+      "expected_primary_skill": "tally-qa-ac-check",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-qa-tests",
+        "tally-code-review"
+      ],
+      "reason": "Acceptance check against the running app."
+    },
+    {
+      "id": "expo-dev-build",
+      "category": "positive",
+      "prompt": "After adding Google sign-in the app crashes in Expo Go. What do I need to change in the setup?",
+      "expected_primary_skill": "tally-expo-development",
+      "expected_supporting_skills": [
+        "tally-auth"
+      ],
+      "must_not_be_primary": [
+        "tally-auth",
+        "tally-ci-and-release"
+      ],
+      "reason": "Expo Go vs development build is a platform question."
+    },
+    {
+      "id": "expo-add-package",
+      "category": "positive",
+      "prompt": "Add expo-sqlite to tally and configure whatever native setup it needs.",
+      "expected_primary_skill": "tally-expo-development",
+      "expected_supporting_skills": [
+        "tally-code-guide"
+      ],
+      "must_not_be_primary": [
+        "tally-ci-and-release"
+      ],
+      "reason": "Native dependency and config plugin work."
+    },
+    {
+      "id": "ci-failing-job",
+      "category": "positive",
+      "prompt": "The e2e-android job in GitHub Actions times out waiting for the emulator. Help me fix the workflow.",
+      "expected_primary_skill": "tally-ci-and-release",
+      "expected_supporting_skills": [
+        "tally-testing"
+      ],
+      "must_not_be_primary": [
+        "tally-qa-tests",
+        "tally-expo-development"
+      ],
+      "reason": "Pipeline change."
+    },
+    {
+      "id": "sensitive-token-storage",
+      "category": "positive",
+      "prompt": "Where may tally keep the Gmail refresh token, and can I log the request for debugging?",
+      "expected_primary_skill": "tally-sensitive-data",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-auth",
+        "tally-payment-import"
+      ],
+      "reason": "Storage and logging rules for a secret."
+    },
+    {
+      "id": "auth-apple",
+      "category": "positive",
+      "prompt": "How should we add Sign in with Apple to tally?",
+      "expected_primary_skill": "tally-auth",
+      "expected_supporting_skills": [
+        "tally-expo-development",
+        "tally-sensitive-data"
+      ],
+      "must_not_be_primary": [
+        "tally-expo-development",
+        "tally-user-story"
+      ],
+      "reason": "Sign-in guidance."
+    },
+    {
+      "id": "notifications-reschedule",
+      "category": "positive",
+      "prompt": "When a user edits the renewal date, the old reminder still fires. How should reminders be kept in sync?",
+      "expected_primary_skill": "tally-notifications",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-explore-codebase",
+        "tally-code-review"
+      ],
+      "reason": "Notification scheduling rules."
+    },
+    {
+      "id": "i18n-czech-plurals",
+      "category": "positive",
+      "prompt": "How do we format '3 předplatná' and the CZK total correctly for Czech and English users?",
+      "expected_primary_skill": "tally-i18n-and-currency",
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-user-story"
+      ],
+      "reason": "Localization and money formatting."
+    },
+    {
+      "id": "import-fio-csv",
+      "category": "positive",
+      "prompt": "How should we parse Fio bank CSV exports and detect monthly subscriptions from them?",
+      "expected_primary_skill": "tally-payment-import",
+      "expected_supporting_skills": [
+        "tally-sensitive-data"
+      ],
+      "must_not_be_primary": [
+        "tally-sensitive-data",
+        "tally-implement-full"
+      ],
+      "reason": "Import pipeline guidance."
+    },
+    {
+      "id": "near-miss-generic-rn",
+      "category": "near_miss",
+      "prompt": "What is the difference between FlatList and FlashList in React Native in general?",
+      "expected_primary_skill": null,
+      "expected_supporting_skills": [],
+      "must_not_be_primary": [
+        "tally-code-guide",
+        "tally-explore-codebase"
+      ],
+      "reason": "Generic question with no tally-specific workflow."
+    },
+    {
+      "id": "near-miss-spec-or-analysis",
+      "category": "near_miss",
+      "prompt": "Before we start E3-001, what does it affect and what is still undecided? Save it so the implementer can use it.",
+      "expected_primary_skill": "tally-tech-analysis",
+      "expected_supporting_skills": [
+        "tally-i18n-and-currency"
+      ],
+      "must_not_be_primary": [
+        "tally-user-story",
+        "tally-i18n-and-currency"
+      ],
+      "reason": "Saved analysis artifact, even though the topic is currency."
+    }
+  ]
+}
