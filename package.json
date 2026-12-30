@@ -36,7 +36,14 @@
   "devDependencies": {
     "@storybook/addon-a11y": "^11.1.0",
     "@storybook/react-native-web-vite": "^11.1.0",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "storybook": "^11.1.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.6"
@@ -48,6 +55,11 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "jest --selectProjects unit",
+    "test:integration": "jest --selectProjects integration",
+    "test:architecture": "depcruise src __tests__ --config .dependency-cruiser.cjs",
+    "test:e2e": "maestro test .maestro",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

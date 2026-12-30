@@ -1,0 +1,15 @@
+appId: com.timok19.tally
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Welcome to.Expo'
+    timeout: 60000
+# A freshly booted simulator can still be busy right after the first screen
+# appears and drop the tap, so the tap and its check are retried together.
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: 'Explore'
+      # iOS reads each collapsible row as one element labelled "Forward, File-based routing".
+      - assertVisible: '.*File-based routing'

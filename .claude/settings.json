@@ -1,5 +1,39 @@
 {
   "enabledPlugins": {
-    "expo@claude-plugins-official": true
+    "expo@claude-plugins-official": true,
+    "superpowers@superpowers-dev": true,
+    "ponytail@ponytail": true,
+    "andrej-karpathy-skills@karpathy-skills-pinned": true,
+    "andrej-karpathy-skills@karpathy-skills": false,
+    "claude-mem@thedotmack": true
+  },
+  "extraKnownMarketplaces": {
+    "superpowers-dev": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers",
+        "ref": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "ref": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
+      }
+    },
+    "karpathy-skills-pinned": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/marketplaces/karpathy-skills-pinned"
+      }
+    },
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem",
+        "ref": "86900b43ea719ccf1ed36d8a197147ab8801a27f"
+      }
+    }
   }
 }

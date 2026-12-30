@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "karpathy-skills-pinned",
+  "description": "The Karpathy guidelines plugin pinned to one commit for tally. A separate name because the user-scope karpathy-skills marketplace tracks the unpinned upstream.",
+  "owner": { "name": "tally" },
+  "plugins": [
+    {
+      "name": "andrej-karpathy-skills",
+      "description": "Behavioral guidelines to reduce common LLM coding mistakes (Karpathy), pinned",
+      "source": {
+        "source": "github",
+        "repo": "multica-ai/andrej-karpathy-skills",
+        "sha": "2c606141936f1eeef17fa3043a72095b4765b9c2"
+      }
+    }
+  ]
+}
