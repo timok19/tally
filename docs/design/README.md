@@ -5,7 +5,7 @@ Podklady pro mobilní appku: vzhled, chování a seznam komponent. Stav k 25. 12
 | Soubor | K čemu je |
 | --- | --- |
 | [hifi.html](hifi.html) | Klikací hi-fi design 15 screenů. **Zdroj pravdy pro vzhled.** Otevřete ho v prohlížeči, vlevo jdou přepnout stavy, jazyk a tmavý režim. |
-| [spec.md](spec.md) | Epiky, chování a validace screenů S1–S15, návrh dat a API. **Zdroj pravdy pro chování.** |
+| [spec.md](spec.md) | Epiky, chování a validace screenů S1–S15, návrh dat a API. **Návrh, ne zadání:** při rozporu platí backlog ve `spec/`, otevřená produktová rozhodnutí vede [konstituce](../../.specify/memory/constitution.md). Čísla epiků E1–E7 platí jen v tomto dokumentu. |
 | [tokens.json](tokens.json) | Barvy, písmo, rozestupy, zaoblení, stíny a rozměry vytažené z hifi.html. |
 | [components.md](components.md) | Seznam komponent, jejich varianty a kde se používají. |
 | [screenshots/](screenshots/) | Všechny screeny světle i tmavě, stavy, dialogy a sheety. |

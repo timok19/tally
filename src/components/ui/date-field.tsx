@@ -10,7 +10,10 @@ export type DateFieldProps = FieldBaseProps & {
   valueText?: string;
   placeholder: string;
   onChange: (value: Date) => void;
-  /** Where the picker starts while the field is empty. Opening an empty field selects it on iOS. */
+  /**
+   * Where the picker starts while the field is empty, moved into the allowed range.
+   * Opening an empty field selects it on iOS.
+   */
   initialValue?: Date;
   minimumDate?: Date;
   maximumDate?: Date;
@@ -19,6 +22,13 @@ export type DateFieldProps = FieldBaseProps & {
   cancelLabel: string;
   disabled?: boolean;
 };
+
+function clampDate(date: Date, minimum?: Date, maximum?: Date) {
+  if (minimum && date < minimum) {
+    return minimum;
+  }
+  return maximum && date > maximum ? maximum : date;
+}
 
 type PickerFieldProps = DateFieldProps & { mode: 'date' | 'time' };
 
@@ -37,12 +47,18 @@ function PickerField({
   ...fieldProps
 }: PickerFieldProps) {
   const [open, setOpen] = useState(false);
-  const [fallbackValue] = useState(() => initialValue ?? new Date());
+  const [startValue, setStartValue] = useState(() => new Date());
 
   function toggle() {
-    // The iOS picker reports changes only, so its preselected day could not be confirmed.
-    if (!open && !value && process.env.EXPO_OS === 'ios') {
-      onChange(fallbackValue);
+    if (!open && !value) {
+      // Limited on opening, because limits such as `new Date()` move with every render.
+      const start = clampDate(initialValue ?? new Date(), minimumDate, maximumDate);
+      setStartValue(start);
+
+      // The iOS picker reports changes only, so its preselected day could not be confirmed.
+      if (process.env.EXPO_OS === 'ios') {
+        onChange(start);
+      }
     }
     setOpen(!open);
   }
@@ -61,7 +77,7 @@ function PickerField({
         <NativeDatePicker
           label={fieldProps.label}
           mode={mode}
-          value={value ?? fallbackValue}
+          value={value ?? startValue}
           onChange={onChange}
           onClose={() => setOpen(false)}
           minimumDate={minimumDate}

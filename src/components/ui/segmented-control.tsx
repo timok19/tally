@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Size, Space } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 export type Option<Value extends string> = { value: Value; label: string };
 
@@ -22,6 +22,7 @@ export function SegmentedControl<Value extends string>({
   onChange,
 }: SegmentedControlProps<Value>) {
   const theme = useTheme();
+  const shadows = useShadows();
 
   return (
     <View
@@ -41,8 +42,10 @@ export function SegmentedControl<Value extends string>({
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
-              selected && styles.selected,
-              selected && { backgroundColor: theme.segmentedActive },
+              selected && {
+                backgroundColor: theme.segmentedActive,
+                boxShadow: shadows.segment,
+              },
             ]}>
             <ThemedText variant={selected ? 'label' : 'footnote'} style={styles.label}>
               {option.label}
@@ -71,6 +74,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selected: { boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04)' },
   label: { textAlign: 'center' },
 });

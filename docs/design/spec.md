@@ -1,6 +1,8 @@
 # Tally – MVP: epiky a screeny
 
 > Export dokumentu „Tally – MVP: epiky a screeny“ z 25. 12. 2026.
+>
+> **Návrh designu, ne zadání.** Rozsah a akceptační kritéria určuje backlog ve `spec/`, při rozporu platí on. Co je tu označené jako rozhodnuté, ale konstituce (`.specify/memory/constitution.md`) to vede jako otevřené, platí až po potvrzení vlastníkem. Čísla epiků E1–E7 platí jen v tomto dokumentu a neodpovídají kódům stories v backlogu.
 
 ## Shrnutí
 
@@ -22,7 +24,7 @@ MVP stavíme na ručním zadávání, účtu s cloudovou synchronizací a lokál
 | Přihlášení | E-mail + heslo, Sign in with Apple, Google | Apple vyžaduje Sign in with Apple, pokud nabízíte jiné sociální přihlášení | Magic link, biometrický zámek appky |
 | Data | Uložená na backendu (Node.js), synchronizace mezi zařízeními | Data přežijí výměnu telefonu, základ pro sdílení | Plně offline režim |
 | Offline | Appka zobrazí poslední načtená data, úpravy vyžadují připojení | Jednodušší než řešení konfliktů při synchronizaci | Offline-first s frontou změn |
-| Měny | Každé předplatné má vlastní měnu, souhrn v hlavní měně uživatele (výchozí CZK) přes denní kurzy | Časté jsou platby v EUR a USD (Spotify, ChatGPT, iCloud) | Historie kurzů, ruční kurz |
+| Měny | Každé předplatné má vlastní měnu, souhrn v hlavní měně uživatele (předvyplněná podle regionu telefonu, jinak EUR) přes denní kurzy ECB | Časté jsou platby v EUR a USD (Spotify, ChatGPT, iCloud) | Historie kurzů, ruční kurz |
 | Připomínky | Lokální notifikace naplánované v telefonu (X dní před platbou, výchozí 1 den) | Fungují bez push infrastruktury, stačí knihovna typu Notifee | Push ze serveru, e-mailové souhrny |
 | Fakturace appky | MVP zdarma, bez placené verze | Nejdřív ověřit, že to lidi používají | Freemium (limit předplatných, Pro funkce) |
 | Jazyky | Angličtina jako výchozí jazyk, čeština přes přepínač (v Nastavení a podle jazyka systému); i18n od začátku | Dodatečná lokalizace je pracná | Další jazyky |
@@ -32,7 +34,7 @@ MVP stavíme na ručním zadávání, účtu s cloudovou synchronizací a lokál
 
 - [ ] Rozhodnuto: MVP má ruční zadávání s katalogem služeb, napojení na banku až po MVP.
 - [ ] Rozhodnuto 13. 12.: účet s cloudovou synchronizací hned od MVP. Screeny S1–S15 a wireframy jsou schválené.
-- [ ] Rozhodnuto: appka je primárně anglicky s přepínačem do češtiny; výchozí měna CZK, uživatel si může hlavní měnu změnit (přepočet přes denní kurzy ČNB/ECB).
+- [ ] Rozhodnuto: appka je primárně anglicky s přepínačem do češtiny; výchozí měna podle regionu telefonu, jinak EUR, uživatel si může hlavní měnu změnit (přepočet přes denní kurzy ECB).
 - [ ] Rozhodnuto: monetizaci zatím neřešíme, MVP je zdarma.
 - [ ] Rozhodnuto: v MVP jen opakovaná předplatná, jednorázové platby a závazky až později.
 
@@ -117,7 +119,7 @@ Odhad S/M/L je hrubý a relativní, ne v člověkodnech.
 
 - REST API v Node.js (např. Fastify/NestJS), PostgreSQL, ORM (Prisma).
 - Autentizace (JWT + refresh tokeny, ověření Apple/Google tokenů na serveru).
-- Denní stahování kurzů měn (např. ČNB nebo ECB, zdarma) a cache.
+- Denní stahování kurzů měn (ECB, zdarma, vůči EUR; ostatní dvojice se počítají přes EUR) a cache.
 - Katalog služeb jako statický JSON + loga na CDN, verzovaný.
 - Transakční e-maily (ověření, reset hesla).
 - CI/CD: buildy přes EAS nebo Fastlane, TestFlight a Google Play internal testing.
@@ -184,7 +186,7 @@ Každý screen níže má stejnou strukturu: účel, obsah a komponenty, akce a 
 - **Formuláře:** chyba se zobrazí pod polem po jeho opuštění nebo po klepnutí na Uložit; primární tlačítko je aktivní i s nevyplněnými povinnými poli, klepnutí ukáže chyby a posune formulář na první z nich. Výjimky: S3 bez souhlasu s podmínkami, smazání účtu bez napsaného DELETE a ukládání offline.
 - **Formáty:** částky podle jazyka („259 Kč“, „9,99 €“, „$9.99“), data relativně do 7 dní („zítra“, „za 3 dny“), jinak „12. 1.“ nebo „12. 1. 2027“.
 - **Přístupnost:** dotykové plochy min. 44 × 44 bodů, podpora dynamické velikosti písma, popisky pro čtečky obrazovky, kontrast podle WCAG AA ve světlém i tmavém režimu.
-- **Předpoklady použité ve specifikaci [P]:** nic otevřeného nezbývá, vše je rozhodnuté (účet s cloudem, angličtina výchozí + čeština, výchozí měna CZK se změnou, MVP zdarma, jen opakovaná předplatná).
+- **Předpoklady použité ve specifikaci [P]:** návrh počítá s těmito volbami (účet s cloudem, angličtina výchozí + čeština, výchozí měna podle regionu, jinak EUR, se změnou, MVP zdarma, jen opakovaná předplatná).
 
 ### S1 – Splash
 
@@ -319,7 +321,7 @@ Každý screen níže má stejnou strukturu: účel, obsah a komponenty, akce a 
 **Obsah a komponenty**
 
 - Indikátor průběhu onboardingu (krok 1 ze 2).
-- Sekce Hlavní měna: výběr předvyplněný podle regionu telefonu (CZ → CZK), po klepnutí seznam měn s vyhledáváním (nahoře CZK, EUR, USD).
+- Sekce Hlavní měna: výběr předvyplněný podle regionu telefonu (CZ → CZK, neznámý region → EUR), po klepnutí seznam měn s vyhledáváním (nahoře EUR, USD, CZK).
 - Sekce Připomínky: ilustrace notifikace, vysvětlení „Dáme vám vědět den před platbou, ať stihnete předplatné zrušit“.
 - Tlačítko Povolit notifikace, odkaz Teď ne.
 

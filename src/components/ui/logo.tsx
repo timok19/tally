@@ -2,7 +2,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { LogoTints, Radius, Size } from '@/constants/theme';
+import { LogoLetterColors, LogoTints, Radius, Size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 const sizes = {
@@ -47,7 +47,7 @@ export function Logo({ name, source, size = 'regular', shape = 'tile', color }: 
         style={[
           styles.letter,
           { fontSize: font, lineHeight: Math.round(font * 1.35) },
-          (color || tint) && { color: color ? '#0b0b0f' : '#ffffff' },
+          (color || tint) && { color: color ? LogoLetterColors.onSwatch : LogoLetterColors.onTint },
         ]}>
         {letter ?? '?'}
       </ThemedText>

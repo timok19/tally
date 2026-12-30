@@ -1,4 +1,11 @@
-import { Children, createContext, type PropsWithChildren, type ReactNode, use } from 'react';
+import {
+  Children,
+  createContext,
+  isValidElement,
+  type PropsWithChildren,
+  type ReactNode,
+  use,
+} from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -18,7 +25,7 @@ export function List({ children }: PropsWithChildren) {
   return (
     <View style={[styles.list, { backgroundColor: theme.surface, boxShadow: shadows.card }]}>
       {Children.toArray(children).map((row, index) => (
-        <IsFirstRowContext key={index} value={index === 0}>
+        <IsFirstRowContext key={isValidElement(row) ? row.key : index} value={index === 0}>
           {row}
         </IsFirstRowContext>
       ))}

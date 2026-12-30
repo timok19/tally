@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Radius } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useShadows, useTheme } from '@/hooks/use-theme';
 
 export type ColorOption<Value extends string> = { value: Value; color: string; label: string };
 
@@ -20,6 +20,7 @@ export function ColorSwatches<Value extends string>({
   onChange,
 }: ColorSwatchesProps<Value>) {
   const theme = useTheme();
+  const shadows = useShadows();
 
   return (
     <View role="radiogroup" aria-label={label} style={styles.swatches}>
@@ -38,7 +39,7 @@ export function ColorSwatches<Value extends string>({
               boxShadow:
                 option.value === value
                   ? `0 0 0 2px ${theme.bg}, 0 0 0 4px ${theme.text}`
-                  : 'inset 0 0 0 1px rgba(0, 0, 0, 0.06)',
+                  : shadows.swatch,
             },
           ]}
         />

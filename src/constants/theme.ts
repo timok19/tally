@@ -140,6 +140,9 @@ export const LogoTints = [
   '#334155',
 ] as const;
 
+/** Letter on `LogoTints` and on the pastel `SubscriptionSwatches`; the same in both schemes. */
+export const LogoLetterColors = { onTint: '#ffffff', onSwatch: '#0b0b0f' } as const;
+
 export const SubscriptionSwatches = {
   blue: '#c9d6f5',
   orange: '#f5dcc9',
@@ -181,10 +184,14 @@ export const Shadows = {
   light: {
     card: '0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.04)',
     floating: '0 8px 24px rgba(20, 20, 40, 0.14)',
+    segment: '0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04)',
+    swatch: 'inset 0 0 0 1px rgba(0, 0, 0, 0.06)',
   },
   dark: {
     card: 'none',
     floating: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    segment: '0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04)',
+    swatch: 'inset 0 0 0 1px rgba(0, 0, 0, 0.06)',
   },
 } as const;
 

@@ -31,7 +31,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Design and components
 
-- The design lives in `docs/design/`: `hifi.html` is the source of truth for styles, `components.md` lists the components, `spec.md` describes behaviour and `screenshots/` shows every screen.
+- The design lives in `docs/design/`: `hifi.html` is the source of truth for styles, `components.md` lists the components, `spec.md` is a design proposal for behaviour (the backlog in `spec/` wins; epic numbers in `spec.md` are not backlog codes) and `screenshots/` shows every screen.
 - Colours, spacing, radii and type come from `src/constants/theme.ts`, read through `useTheme()` and `useShadows()`. Never hard-code them in a component or screen.
 - Shared components live in `src/components/ui/`. Look there before writing a new one. They take texts and data through props and know nothing about navigation or storage.
 - Every component has a `.stories.tsx` file next to it, covering all variants and states plus a long Czech text. `npm run storybook` opens them at http://localhost:6006.

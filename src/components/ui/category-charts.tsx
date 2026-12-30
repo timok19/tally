@@ -4,7 +4,12 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Space } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type CategoryAmount = { id: string; color: string; amount: number };
+export type CategoryAmount = {
+  id: string;
+  color: string;
+  /** Integer in minor units. All items of one chart must share one currency. */
+  amount: number;
+};
 
 export type StackedBarProps = { segments: readonly CategoryAmount[] };
 
