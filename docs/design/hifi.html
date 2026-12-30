@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally – hi-fi design</title>
+<meta name="claude:search" content="High-fidelity clickable design of a subscription manager mobile app, 15 screens from onboarding to settings, in a clean iOS-inspired style. In a phone frame you can walk through the flows, switch screen states, switch between English and Czech, and toggle light or dark mode. Grouped lists, large titles and one indigo accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   Tally – hi-fi design (clean, iOS-inspired)
+   VOICE: calm, precise, quietly confident; money without stress.
+   IDEA: a well-kept ledger in your pocket: grouped lists, big honest numbers.
+   PICTURE: the monthly total and the stacked category bar lead every session.
+   COLOUR and TYPE: neutral grouped greys, one indigo accent, category colours only in data;
+     system font (SF Pro on Apple devices, Inter elsewhere), large titles, tabular figures.
+   LAYOUT: iOS grouped-inset lists, 16 px margins, 8 px spacing grid, sheets for secondary tasks.
+   Structure: 1) tokens  2) prototype shell  3) components  4) screen specifics
+   Tokens are CSS variables that map 1:1 to a React Native theme object.
+   Copy: English in the markup, Czech in the CS dictionary in the script.
+   ========================================================= */
+
+/* ---------- 1) Design tokens ---------- */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+
+  /* colour: surfaces */
+  --color-bg: #f2f2f7;            /* grouped background */
+  --color-surface: #ffffff;       /* cells, cards */
+  --color-surface-2: #e9e9ee;     /* fills: segmented, chips, inputs on white */
+  --color-elevated: #ffffff;      /* sheets, dialogs */
+  /* colour: content */
+  --color-text: #0b0b0f;
+  --color-text-muted: #6b6b73;
+  --color-border: #d8d8de;        /* hairline separators */
+  /* colour: brand + semantic */
+  --color-accent: #4f46e5;
+  --color-accent-soft: #ecebfd;
+  --color-on-accent: #ffffff;
+  --color-warning: #a65300;
+  --color-warning-soft: #fff1df;
+  --color-danger: #d1001f;
+  --color-danger-soft: #ffe9eb;
+  --color-success: #1f8a4c;
+  --color-skeleton: #e4e4ea;
+  --color-overlay: rgba(10, 10, 15, 0.38);
+  --color-ink-fill: #0b0b0f;      /* selected chip, toast */
+  --color-on-ink: #ffffff;
+  --tabbar-bg: rgba(249, 249, 251, 0.82);
+
+  /* spacing (8 pt grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-full: 999px;
+
+  /* type scale (iOS-like) */
+  --text-xs: 12px;    /* caption */
+  --text-sm: 13px;    /* footnote */
+  --text-md: 17px;    /* body */
+  --text-lg: 20px;    /* title 3 */
+  --text-xl: 28px;    /* title 1 */
+  --text-2xl: 34px;   /* large title */
+  --text-hero: 46px;  /* the one big number */
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.04);
+  --shadow-2: 0 8px 24px rgba(20, 20, 40, .14);
+
+  --touch: 44px;
+  --phone-w: 390px;
+  --phone-h: 844px;
+}
+
+[data-theme="dark"] {
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-2: #2c2c2e;
+  --color-elevated: #1c1c1e;
+  --color-text: #f5f5f7;
+  --color-text-muted: #9a9aa1;
+  --color-border: #38383a;
+  --color-accent: #8f8aff;
+  --color-accent-soft: #24224a;
+  --color-on-accent: #0b0b1f;
+  --color-warning: #ffb74d;
+  --color-warning-soft: #3a2a12;
+  --color-danger: #ff6b6b;
+  --color-danger-soft: #3b1517;
+  --color-success: #4cd47f;
+  --color-skeleton: #2c2c2e;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+  --color-ink-fill: #f5f5f7;
+  --color-on-ink: #0b0b0f;
+  --tabbar-bg: rgba(22, 22, 24, 0.82);
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .5);
+}
+
+/* ---------- 2) Prototype shell (outside the phone) ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.35;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.proto { display: flex; flex-wrap: wrap; gap: 48px; justify-content: center; align-items: flex-start; padding: 40px var(--space-4); }
+.panel { flex: 0 1 280px; display: flex; flex-direction: column; gap: var(--space-5); }
+.panel h1 { font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: -.01em; margin: 0; }
+.panel h2 { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); margin: 0 0 var(--space-2); }
+.panel p { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.5; }
+.screen-nav { display: flex; flex-direction: column; gap: 2px; }
+.screen-nav button { text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; }
+.screen-nav button:hover { background: var(--color-surface-2); }
+.screen-nav button[aria-current="true"] { background: var(--color-accent-soft); color: var(--color-accent); font-weight: 600; }
+.seg-ctrl { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-ctrl button { border: 0; background: var(--color-surface-2); border-radius: var(--radius-full); padding: 6px 12px; font-size: var(--text-xs); font-weight: 500; cursor: pointer; }
+.seg-ctrl button[aria-pressed="true"] { background: var(--color-ink-fill); color: var(--color-on-ink); }
+.seg-ctrl button:disabled { opacity: .35; cursor: default; }
+.note { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-1); }
+.note strong { display: block; margin-bottom: var(--space-1); font-size: 15px; }
+
+/* ---------- Phone ---------- */
+.phone {
+  width: var(--phone-w); height: var(--phone-h); flex: 0 0 auto; position: relative; overflow: hidden;
+  background: var(--color-bg); border: 12px solid #111113; border-radius: 56px;
+  box-shadow: 0 30px 70px rgba(20, 20, 40, .22), inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.phone::before { /* camera pill, decoration only */
+  content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  width: 110px; height: 32px; background: #000; border-radius: var(--radius-full); z-index: 30;
+}
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; background: var(--color-bg); }
+.screen.is-active { display: flex; }
+.screen__body { flex: 1; overflow-y: auto; padding: var(--space-2) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); scrollbar-width: none; }
+.screen__body::-webkit-scrollbar { display: none; }
+.screen__body > * { flex-shrink: 0; }
+.safe-top { height: 54px; flex: 0 0 auto; }
+
+/* ---------- 3) Components ---------- */
+/* Navigation bar */
+.topbar { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); min-height: 48px; flex: 0 0 auto; }
+.topbar__title { flex: 1; font-size: var(--text-md); font-weight: 600; text-align: center; }
+.topbar__title--left { text-align: left; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; letter-spacing: -.022em; }
+.topbar__side { min-width: var(--touch); display: flex; justify-content: flex-start; }
+.topbar__side--end { justify-content: flex-end; }
+
+.icon-btn { width: var(--touch); height: var(--touch); border: 0; background: none; border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--color-accent); }
+.icon-btn:hover { background: var(--color-surface-2); }
+.icon { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+
+/* Buttons */
+.btn { min-height: 52px; padding: 0 var(--space-5); border-radius: var(--radius-md); border: 0; font-weight: 600; font-size: var(--text-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); text-decoration: none; width: 100%; transition: transform .08s ease, opacity .15s; }
+.btn:active { transform: scale(.985); }
+.btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
+.btn--secondary { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); }
+.btn--ghost { background: none; color: var(--color-accent); min-height: var(--touch); }
+.btn--danger { background: var(--color-surface); color: var(--color-danger); box-shadow: var(--shadow-1); }
+.btn--apple { background: var(--color-ink-fill); color: var(--color-on-ink); }
+.btn--google { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-border); }
+.btn--small { min-height: 36px; width: auto; padding: 0 var(--space-4); font-size: 15px; border-radius: var(--radius-full); }
+.btn[disabled] { opacity: .38; cursor: default; transform: none; }
+.link { background: none; border: 0; padding: 0; color: var(--color-accent); font-weight: 600; cursor: pointer; font-size: inherit; min-height: var(--touch); }
+
+/* Fields */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); padding-left: 4px; }
+.field__hint { font-size: var(--text-xs); color: var(--color-text-muted); padding-left: 4px; }
+.field__error { font-size: var(--text-xs); color: var(--color-danger); display: none; padding-left: 4px; }
+.field.is-invalid .field__error { display: block; }
+.field.is-invalid .input { box-shadow: inset 0 0 0 1.5px var(--color-danger); }
+.input { min-height: 50px; border: 0; border-radius: var(--radius-sm); background: var(--color-surface); padding: 0 var(--space-4); width: 100%; font-size: var(--text-md); box-shadow: var(--shadow-1); appearance: none; }
+select.input { background-image: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%), linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+.input::placeholder { color: var(--color-text-muted); opacity: .8; }
+.input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-accent); }
+.input-row { display: flex; gap: var(--space-2); align-items: center; }
+.input-row > .input:first-child { flex: 1; }
+.input-row > .input--narrow { flex: 0 0 100px; }
+.check { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 15px; line-height: 1.4; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-accent); flex: 0 0 auto; }
+
+/* Segmented control */
+.segmented { display: flex; background: var(--color-surface-2); border-radius: 10px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+.segmented button { flex: 1; min-height: 34px; border: 0; background: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; padding: 0 6px; white-space: nowrap; }
+.segmented button[aria-pressed="true"] { background: var(--color-surface); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.10), 0 0 0 .5px rgba(0,0,0,.04); }
+[data-theme="dark"] .segmented button[aria-pressed="true"] { background: #636366; }
+
+/* Switch */
+.switch { position: relative; width: 51px; height: 31px; flex: 0 0 auto; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; background: var(--color-surface-2); border-radius: var(--radius-full); transition: background .2s; }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; background: #fff; border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.1); transition: transform .2s; }
+.switch input:checked + span { background: var(--color-accent); }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* Cards and grouped lists */
+.card { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); box-shadow: var(--shadow-1); }
+.card--hero { padding: 20px; gap: 6px; border-radius: 20px; }
+.card--warning { background: var(--color-warning-soft); box-shadow: none; flex-direction: row; align-items: center; cursor: pointer; text-align: left; width: 100%; border: 0; }
+.card__title { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); margin: 0; }
+.big-number { font-family: var(--font-display); font-size: var(--text-hero); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-muted); }
+.small { font-size: 15px; }
+.xs { font-size: var(--text-xs); }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-2) 4px 0; }
+.section-head h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; letter-spacing: -.01em; margin: 0; }
+
+.list { background: var(--color-surface); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-1); }
+.row { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: 10px var(--space-4); min-height: 52px; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
+.row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: var(--space-4); height: 1px; background: var(--color-border); transform: scaleY(.5); transform-origin: top; }
+.row:has(> .logo) + .row::before, .row:has(> .dot) + .row::before { left: 68px; }
+.row:hover { background: var(--color-surface-2); }
+.row:active { background: var(--color-surface-2); }
+.row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.row__title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__sub { font-size: var(--text-sm); color: var(--color-text-muted); }
+.row__end { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row--static { cursor: default; }
+.row--static:hover, .row--static:active { background: none; }
+.row--danger .row__title { color: var(--color-danger); }
+.row > .icon.muted { width: 18px; height: 18px; opacity: .6; }
+
+/* Service logo tile (letter mark, tinted per service by script) */
+.logo { width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; background: var(--logo-bg, var(--color-surface-2)); color: var(--logo-fg, var(--color-text)); }
+.logo--lg { width: 76px; height: 76px; border-radius: 20px; font-size: 32px; }
+
+/* Tags */
+.tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-muted); white-space: nowrap; }
+.tag--trial { background: var(--color-warning-soft); color: var(--color-warning); }
+.tag--accent { background: var(--color-accent-soft); color: var(--color-accent); }
+
+/* Chips */
+.chips { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 34px; padding: 0 14px; border-radius: var(--radius-full); border: 0; background: var(--color-surface); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: var(--shadow-1); }
+.chip[aria-pressed="true"] { background: var(--color-ink-fill); color: var(--color-on-ink); }
+
+/* Search field */
+.search { position: relative; display: block; }
+.search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); width: 18px; height: 18px; }
+.search .input { padding-left: 38px; min-height: 40px; background: var(--color-surface-2); box-shadow: none; font-size: 16px; }
+
+/* Category bars */
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar__label { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.bar__label .muted { font-size: var(--text-sm); }
+.bar__track { height: 8px; background: var(--color-surface-2); border-radius: var(--radius-full); overflow: hidden; }
+.bar__fill { height: 100%; background: var(--bar-color, var(--color-accent)); border-radius: var(--radius-full); }
+.stack-bar { display: flex; height: 8px; border-radius: var(--radius-full); overflow: hidden; gap: 2px; margin-top: var(--space-3); }
+.stack-bar span { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--text-xs); color: var(--color-text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* Tab bar */
+.tabbar { display: flex; border-top: .5px solid var(--color-border); background: var(--tabbar-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); padding-bottom: 22px; flex: 0 0 auto; position: relative; z-index: 3; }
+.tabbar button { flex: 1; border: 0; background: none; padding: 7px 0 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; color: var(--color-text-muted); cursor: pointer; min-height: 52px; }
+.tabbar button .icon { width: 25px; height: 25px; }
+.tabbar button[aria-current="page"] { color: var(--color-accent); }
+
+.fab { position: absolute; right: 20px; bottom: 98px; width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--color-accent); color: var(--color-on-accent); border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px rgba(79, 70, 229, .35); z-index: 4; }
+.fab .icon { width: 26px; height: 26px; stroke-width: 2.4; }
+
+.offline-bar { display: none; background: var(--color-ink-fill); color: var(--color-on-ink); font-size: var(--text-xs); font-weight: 500; text-align: center; padding: 6px; flex: 0 0 auto; }
+.phone[data-state="offline"] .offline-bar { display: block; }
+
+/* Empty / error states */
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--space-3); padding: var(--space-6) var(--space-5); }
+.empty__art { width: 96px; height: 96px; border-radius: 28px; background: var(--color-accent-soft); display: flex; align-items: center; justify-content: center; color: var(--color-accent); margin-bottom: var(--space-2); }
+.empty__art .icon { width: 42px; height: 42px; stroke-width: 1.8; }
+.empty h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; }
+.empty p { margin: 0; color: var(--color-text-muted); font-size: 15px; line-height: 1.45; max-width: 280px; }
+.empty .btn { max-width: 280px; margin-top: var(--space-2); }
+
+.skeleton { background: var(--color-skeleton); border-radius: var(--radius-sm); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.error-card { text-align: center; align-items: center; }
+
+.divider { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--text-sm); }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+
+.progress { display: flex; gap: 6px; }
+.progress span { flex: 1; height: 4px; border-radius: var(--radius-full); background: var(--color-surface-2); }
+.progress span.is-done { background: var(--color-accent); }
+
+.illustration { border-radius: 24px; background: var(--color-surface); display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: var(--text-sm); position: relative; overflow: hidden; box-shadow: var(--shadow-1); }
+
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots span { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--color-border); transition: width .2s; }
+.dots span.is-active { background: var(--color-text); width: 20px; }
+
+.logo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.logo-tile { border: 0; background: var(--color-surface); border-radius: var(--radius-md); padding: 14px var(--space-2) 12px; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); font-size: var(--text-xs); font-weight: 500; cursor: pointer; position: relative; min-height: 100px; box-shadow: var(--shadow-1); }
+.logo-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-accent); }
+.logo-tile__check { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); display: none; align-items: center; justify-content: center; }
+.logo-tile__check .icon { width: 12px; height: 12px; stroke-width: 3.5; }
+.logo-tile[aria-pressed="true"] .logo-tile__check { display: flex; }
+
+.bottom-panel { background: var(--tabbar-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: var(--space-3) var(--space-4) 30px; display: flex; flex-direction: column; gap: var(--space-2); flex: 0 0 auto; }
+
+.kv { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 15px; }
+.kv dt { color: var(--color-text-muted); }
+.kv dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+dl { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+
+.h-scroll { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.h-scroll button { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; font-size: var(--text-xs); border: 0; background: none; cursor: pointer; padding: var(--space-1); }
+.h-scroll .logo { width: 54px; height: 54px; border-radius: 15px; font-size: 22px; }
+
+.banner { display: flex; gap: var(--space-3); align-items: center; background: var(--color-accent-soft); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); font-size: 15px; }
+.banner > .icon { color: var(--color-accent); }
+.banner p { flex: 1; margin: 0; }
+.banner .icon-btn { color: var(--color-text-muted); width: 36px; height: 36px; }
+
+/* Overlays */
+.overlay { position: absolute; inset: 0; background: var(--color-overlay); display: none; z-index: 10; }
+.overlay.is-open { display: flex; animation: fade .18s ease; }
+.overlay--center { align-items: center; justify-content: center; padding: var(--space-6); }
+.overlay--bottom { align-items: flex-end; }
+@keyframes fade { from { opacity: 0; } }
+.dialog { background: var(--color-elevated); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-4) var(--space-3); width: 100%; display: flex; flex-direction: column; gap: var(--space-3); text-align: center; box-shadow: var(--shadow-2); }
+.dialog h2 { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.dialog p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.45; }
+.dialog .input { background: var(--color-surface-2); box-shadow: none; }
+.sheet { background: var(--color-bg); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--space-2) var(--space-4) 34px; width: 100%; display: flex; flex-direction: column; gap: var(--space-3); max-height: 82%; overflow-y: auto; animation: rise .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes rise { from { transform: translateY(40px); opacity: .6; } }
+.sheet__grip { width: 36px; height: 5px; border-radius: var(--radius-full); background: var(--color-border); align-self: center; margin-bottom: var(--space-1); }
+.sheet h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; }
+.toast { position: absolute; left: var(--space-4); right: var(--space-4); bottom: 104px; background: var(--color-ink-fill); color: var(--color-on-ink); padding: 12px var(--space-4); border-radius: var(--radius-md); font-size: 15px; font-weight: 500; display: none; justify-content: space-between; align-items: center; z-index: 20; box-shadow: var(--shadow-2); }
+.toast.is-open { display: flex; animation: rise .2s ease; }
+.toast button { background: none; border: 0; color: inherit; font-weight: 700; cursor: pointer; }
+
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.swatch { width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text); }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; margin: 0 6px; }
+
+.hidden { display: none !important; }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--space-2); }
+.center { text-align: center; }
+.grow { flex: 1; }
+
+/* ---------- 4) Screen specifics ---------- */
+/* S1 splash: brand colour, white mark */
+[data-screen="s1"] { background: var(--color-accent); }
+[data-screen="s1"] .empty { color: #fff; }
+[data-screen="s1"] .logo--lg { background: #fff; color: #4f46e5; width: 96px; height: 96px; border-radius: 26px; font-size: 44px; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+[data-screen="s1"] .muted { color: rgba(255,255,255,.75); }
+[data-theme="dark"] [data-screen="s1"] { background: #1a1840; }
+
+/* Onboarding slide art */
+.art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.art-stack { position: relative; width: 220px; height: 200px; }
+.art-stack .logo { position: absolute; width: 70px; height: 70px; border-radius: 19px; font-size: 28px; box-shadow: var(--shadow-2); }
+.art-total { text-align: center; }
+.art-total .big-number { font-size: 52px; }
+.art-notif { width: 270px; background: var(--color-bg); border-radius: 18px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; text-align: left; box-shadow: var(--shadow-2); color: var(--color-text); }
+.art-notif .logo { width: 38px; height: 38px; border-radius: 10px; font-size: 16px; }
+.art-notif strong { display: block; font-size: 14px; }
+.art-notif span { font-size: 13px; color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+
+<!-- Ikony (stroke SVG sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+</svg>
+
+<div class="proto">
+
+  <!-- ============ Panel prototypu ============ -->
+  <aside class="panel" aria-label="Prototype controls">
+    <div class="stack-sm">
+      <h1>Tally – hi-fi design</h1>
+      <p>Hi-fi prototype of 15 screens. Click inside the phone, or jump to a screen from the list.</p>
+    </div>
+
+    <div>
+      <h2>Screen state</h2>
+      <div class="seg-ctrl" id="state-ctrl">
+        <button type="button" data-state="default" aria-pressed="true">Data</button>
+        <button type="button" data-state="empty">Empty</button>
+        <button type="button" data-state="loading">Loading</button>
+        <button type="button" data-state="error">Error</button>
+        <button type="button" data-state="offline">Offline</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Language</h2>
+      <div class="seg-ctrl" id="lang-ctrl">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="cs" aria-pressed="false">Čeština</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Appearance</h2>
+      <div class="seg-ctrl" id="theme-ctrl">
+        <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-set="dark">Dark</button>
+      </div>
+    </div>
+
+    <div class="note" id="screen-note" aria-live="polite">
+      <strong>S1 – Splash</strong>
+      <p>…</p>
+    </div>
+
+    <nav class="screen-nav" id="screen-nav" aria-label="Screens">
+      <h2>Sign-in and onboarding</h2>
+      <button type="button" data-goto="s1">S1 Splash</button>
+      <button type="button" data-goto="s2">S2 Welcome</button>
+      <button type="button" data-goto="s3">S3 Sign up</button>
+      <button type="button" data-goto="s4">S4 Log in</button>
+      <button type="button" data-goto="s5">S5 Forgot password</button>
+      <button type="button" data-goto="s6">S6 Currency and notifications</button>
+      <button type="button" data-goto="s7">S7 Quick service picker</button>
+      <h2 style="margin-top:12px">Main app</h2>
+      <button type="button" data-goto="s8">S8 Overview</button>
+      <button type="button" data-goto="s9">S9 Subscription list</button>
+      <button type="button" data-goto="s10">S10 Subscription detail</button>
+      <button type="button" data-goto="s13">S13 Settings</button>
+      <button type="button" data-goto="s14">S14 Categories</button>
+      <button type="button" data-goto="s15">S15 Account</button>
+      <h2 style="margin-top:12px">Modals</h2>
+      <button type="button" data-goto="s11">S11 Catalog picker</button>
+      <button type="button" data-goto="s12">S12 Subscription form</button>
+    </nav>
+  </aside>
+
+  <!-- ============ Telefon ============ -->
+  <div class="phone" id="phone" data-state="default">
+
+    <!-- S1 Splash -->
+    <section class="screen" data-screen="s1" data-title="S1 – Splash">
+      <button type="button" class="empty" data-go="s2" style="border:0;background:none;cursor:pointer" aria-label="Continue (automatic in the app)">
+        <span class="logo logo--lg" style="width:88px;height:88px;font-size:40px">T</span>
+        <span style="font-size:var(--text-xl);font-weight:700">Tally</span>
+        <span class="xs muted" data-st="loading">Loading…</span>
+        <span class="xs muted" data-st="default">Continues automatically in the app. Tap for the next step.</span>
+      </button>
+    </section>
+
+    <!-- S2 Welcome / karusel -->
+    <section class="screen" data-screen="s2" data-title="S2 – Welcome">
+      <div class="safe-top"></div>
+      <div class="topbar"><span class="grow"></span><button type="button" class="link" id="s2-skip">Skip</button></div>
+      <div class="screen__body" style="justify-content:center">
+        <div class="illustration" style="height:320px" id="s2-art" data-dynamic></div>
+        <div class="stack center">
+          <h2 id="s2-title" style="margin:0;font-size:var(--text-xl)">All your subscriptions in one place</h2>
+          <p id="s2-text" class="muted" style="margin:0;line-height:1.5">Netflix, Spotify, the gym and your phone plan. Clear, no spreadsheets.</p>
+        </div>
+        <div class="dots" id="s2-dots"><span class="is-active"></span><span></span><span></span></div>
+      </div>
+      <div class="bottom-panel" style="border:0;background:none">
+        <button type="button" class="btn btn--primary" id="s2-next">Next</button>
+        <button type="button" class="btn btn--ghost" data-go="s4">I have an account</button>
+      </div>
+    </section>
+
+    <!-- S3 Registrace -->
+    <section class="screen" data-screen="s3" data-title="S3 – Sign up">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title"></span><div class="topbar__side"></div></div>
+      <div class="screen__body">
+        <h2 style="margin:0;font-size:var(--text-xl)">Create your account</h2>
+        <button type="button" class="btn btn--apple" data-go="s6">Continue with Apple</button>
+        <button type="button" class="btn btn--google" data-go="s6">Continue with Google</button>
+        <div class="divider">or with email</div>
+        <form class="stack" id="s3-form" novalidate>
+          <div class="field" data-validate="email">
+            <label class="field__label" for="s3-email">Email</label>
+            <input class="input" id="s3-email" type="email" autocomplete="email" placeholder="you@email.com">
+            <span class="field__error">Enter a valid email.</span>
+          </div>
+          <div class="field" data-validate="password">
+            <label class="field__label" for="s3-pass">Password</label>
+            <div class="input-row">
+              <input class="input" id="s3-pass" type="password" autocomplete="new-password">
+              <button type="button" class="icon-btn" data-toggle-pass="s3-pass" aria-label="Show password"><svg class="icon"><use href="#i-eye"/></svg></button>
+            </div>
+            <span class="field__hint">At least 8 characters</span>
+            <span class="field__error">Password must be at least 8 characters.</span>
+          </div>
+          <label class="check"><input type="checkbox" id="s3-terms"> <span>I agree to the <a href="#" class="link" style="min-height:0">terms</a> and <a href="#" class="link" style="min-height:0">privacy policy</a></span></label>
+          <button type="submit" class="btn btn--primary" id="s3-submit" disabled>Create account</button>
+        </form>
+        <p class="center small muted" style="margin:0">Already have an account? <button type="button" class="link" data-go="s4">Log in</button></p>
+      </div>
+    </section>
+
+    <!-- S4 Přihlášení -->
+    <section class="screen" data-screen="s4" data-title="S4 – Log in">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title"></span><div class="topbar__side"></div></div>
+      <div class="screen__body">
+        <h2 style="margin:0;font-size:var(--text-xl)">Welcome back</h2>
+        <button type="button" class="btn btn--apple" data-go="s8">Continue with Apple</button>
+        <button type="button" class="btn btn--google" data-go="s8">Continue with Google</button>
+        <div class="divider">or with email</div>
+        <form class="stack" id="s4-form" novalidate>
+          <div class="card" data-st="error" style="background:var(--color-danger-soft);border:0;flex-direction:row;align-items:center;color:var(--color-danger)">
+            <svg class="icon"><use href="#i-alert"/></svg><span class="small">Incorrect email or password.</span>
+          </div>
+          <div class="field" data-validate="email">
+            <label class="field__label" for="s4-email">Email</label>
+            <input class="input" id="s4-email" type="email" autocomplete="email">
+            <span class="field__error">Enter a valid email.</span>
+          </div>
+          <div class="field" data-validate="required">
+            <label class="field__label" for="s4-pass">Password</label>
+            <div class="input-row">
+              <input class="input" id="s4-pass" type="password" autocomplete="current-password">
+              <button type="button" class="icon-btn" data-toggle-pass="s4-pass" aria-label="Show password"><svg class="icon"><use href="#i-eye"/></svg></button>
+            </div>
+            <span class="field__error">Enter your password.</span>
+          </div>
+          <button type="button" class="link" style="align-self:flex-start" data-go="s5">Forgot password?</button>
+          <button type="submit" class="btn btn--primary">Log in</button>
+        </form>
+        <p class="center small muted" style="margin:0">No account yet? <button type="button" class="link" data-go="s3">Sign up</button></p>
+      </div>
+    </section>
+
+    <!-- S5 Zapomenuté heslo (3 kroky) -->
+    <section class="screen" data-screen="s5" data-title="S5 – Forgot password">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title">Forgot password</span><div class="topbar__side"></div></div>
+      <div class="screen__body">
+        <div class="segmented" id="s5-steps" aria-label="Step (prototype only)">
+          <button type="button" data-step="1" aria-pressed="true">1 Email</button>
+          <button type="button" data-step="2">2 Sent</button>
+          <button type="button" data-step="3">3 New password</button>
+        </div>
+        <form class="stack" data-step-panel="1" novalidate id="s5-form1">
+          <p class="muted small" style="margin:0">We’ll send you a link to set a new password.</p>
+          <div class="field" data-validate="email">
+            <label class="field__label" for="s5-email">Email</label>
+            <input class="input" id="s5-email" type="email">
+            <span class="field__error">Enter a valid email.</span>
+          </div>
+          <button type="submit" class="btn btn--primary">Send link</button>
+        </form>
+        <div class="stack center hidden" data-step-panel="2" style="align-items:center">
+          <div class="empty__art"><svg class="icon"><use href="#i-mail"/></svg></div>
+          <h2 style="margin:0">Check your email</h2>
+          <p class="muted small" style="margin:0">If an account exists for this address, we’ve sent it a link. It’s valid for 1 hour.</p>
+          <button type="button" class="btn btn--primary">Open email</button>
+          <button type="button" class="btn btn--ghost" disabled>Resend (0:59)</button>
+        </div>
+        <form class="stack hidden" data-step-panel="3" novalidate id="s5-form3">
+          <div class="field" data-validate="password">
+            <label class="field__label" for="s5-new">New password</label>
+            <input class="input" id="s5-new" type="password">
+            <span class="field__error">Password must be at least 8 characters.</span>
+          </div>
+          <div class="field" data-validate="match" data-match="s5-new">
+            <label class="field__label" for="s5-new2">Repeat password</label>
+            <input class="input" id="s5-new2" type="password">
+            <span class="field__error">Passwords don’t match.</span>
+          </div>
+          <button type="submit" class="btn btn--primary">Save password</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- S6 Měna a notifikace -->
+    <section class="screen" data-screen="s6" data-title="S6 – Currency and notifications">
+      <div class="safe-top"></div>
+      <div class="screen__body">
+        <div class="progress" aria-label="Step 1 of 2"><span class="is-done"></span><span></span></div>
+        <h2 style="margin:0;font-size:var(--text-xl)">Let’s set things up</h2>
+        <div class="stack-sm">
+          <span class="field__label">Main currency</span>
+          <div class="list"><button type="button" class="row" data-open="sheet-currency"><span class="row__main"><span class="row__title" id="s6-currency">CZK – Czech koruna</span><span class="row__sub">Based on your phone’s region. Totals are shown in this currency.</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button></div>
+        </div>
+        <div class="card">
+          <div class="illustration" style="height:150px;background:var(--color-surface-2);box-shadow:none">
+            <div class="art-notif"><span class="logo" style="--logo-bg:#4f46e5;--logo-fg:#fff">T</span><span class="grow"><strong>Netflix renews tomorrow</strong><span>CZK 319 · cancel in time if you don’t need it</span></span></div>
+          </div>
+          <h3 style="margin:0">We’ll remind you before you pay</h3>
+          <p class="small muted" style="margin:0;line-height:1.5">We’ll let you know the day before a payment, so you have time to cancel.</p>
+        </div>
+      </div>
+      <div class="bottom-panel" style="border:0;background:none">
+        <button type="button" class="btn btn--primary" data-go="s7" data-toast="System dialog: allow notifications">Allow notifications</button>
+        <button type="button" class="btn btn--ghost" data-go="s7">Not now</button>
+      </div>
+    </section>
+
+    <!-- S7 Rychlý výběr služeb -->
+    <section class="screen" data-screen="s7" data-title="S7 – Quick service picker">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" id="s7-back" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title"></span><div class="topbar__side topbar__side--end"><button type="button" class="link" data-go="s8" data-set-empty>Skip</button></div></div>
+      <div class="screen__body" id="s7-pick">
+        <div class="progress" aria-label="Step 2 of 2"><span class="is-done"></span><span class="is-done"></span></div>
+        <h2 style="margin:0;font-size:var(--text-xl)">What do you pay for?</h2>
+        <label class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search services" aria-label="Search services"></label>
+        <div class="logo-grid" data-st="loading">
+          <div class="skeleton" style="height:96px"></div><div class="skeleton" style="height:96px"></div><div class="skeleton" style="height:96px"></div>
+          <div class="skeleton" style="height:96px"></div><div class="skeleton" style="height:96px"></div><div class="skeleton" style="height:96px"></div>
+        </div>
+        <div class="logo-grid" data-st="default" id="s7-grid"></div>
+      </div>
+      <div class="screen__body hidden" id="s7-details">
+        <h2 style="margin:0;font-size:var(--text-xl)">When do you pay?</h2>
+        <p class="small muted" style="margin:0">Add the plan and the next payment date.</p>
+        <div class="stack" id="s7-detail-list"></div>
+      </div>
+      <div class="bottom-panel">
+        <button type="button" class="btn btn--primary" id="s7-continue" disabled>Pick services</button>
+      </div>
+    </section>
+
+    <!-- S8 Přehled -->
+    <section class="screen" data-screen="s8" data-title="S8 – Overview" data-tab="s8">
+      <div class="safe-top"></div>
+      <div class="offline-bar">You’re offline, showing the latest data</div>
+      <div class="topbar"><span class="topbar__title topbar__title--left" id="s8-month-name">December</span><button type="button" class="icon-btn" data-go="s13" aria-label="Settings and account"><span class="logo" style="width:36px;height:36px;border-radius:50%">T</span></button></div>
+
+      <div class="screen__body" data-st="default">
+        <div class="card card--hero">
+          <p class="card__title">Monthly on subscriptions</p>
+          <span class="big-number" id="s8-month">CZK 0</span>
+          <span class="small muted"><span id="s8-year">CZK 0</span> per year · <span id="s8-count">0</span> active</span>
+        <div class="stack-bar" id="s8-stack" aria-hidden="true"></div>
+        </div>
+        <button type="button" class="card card--warning" data-go="s10" data-sub="disney">
+          <svg class="icon" style="color:var(--color-warning)"><use href="#i-alert"/></svg>
+          <span class="grow"><strong class="small">Disney+ trial ends in 2 days</strong><br><span class="xs muted">Then CZK 249 a month</span></span>
+          <svg class="icon muted"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="banner" id="s8-notif-banner">
+          <svg class="icon"><use href="#i-bell"/></svg><p>Turn on reminders so you never miss a payment.</p>
+          <button type="button" class="icon-btn" aria-label="Close" data-dismiss="s8-notif-banner"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="section-head"><h2>Upcoming payments</h2><button type="button" class="link small" data-go="s9">See all</button></div>
+        <div class="list" id="s8-upcoming"></div>
+        <div class="section-head"><h2>By category</h2></div>
+        <div class="card"><div class="bar-chart" id="s8-cats"></div></div>
+        <div style="height:60px"></div>
+      </div>
+
+      <div class="screen__body" data-st="loading">
+        <div class="skeleton" style="height:130px;border-radius:var(--radius-md)"></div>
+        <div class="skeleton" style="height:20px;width:40%"></div>
+        <div class="skeleton" style="height:240px;border-radius:var(--radius-md)"></div>
+        <div class="skeleton" style="height:160px;border-radius:var(--radius-md)"></div>
+      </div>
+
+      <div class="empty" data-st="empty">
+        <div class="empty__art"><svg class="icon"><use href="#i-wallet"/></svg></div>
+        <h2>Nothing here yet</h2>
+        <p>Add your first subscription to see how much you pay each month.</p>
+        <button type="button" class="btn btn--primary" data-go="s11">Add subscription</button>
+      </div>
+
+      <div class="empty" data-st="error">
+        <div class="empty__art"><svg class="icon"><use href="#i-alert"/></svg></div>
+        <h2>Couldn’t load your data</h2>
+        <p>Check your connection and try again.</p>
+        <button type="button" class="btn btn--secondary" data-retry>Try again</button>
+      </div>
+
+      <button type="button" class="fab" data-go="s11" aria-label="Add subscription"><svg class="icon"><use href="#i-plus"/></svg></button>
+      <nav class="tabbar" aria-label="Main navigation"></nav>
+    </section>
+
+    <!-- S9 Seznam předplatných -->
+    <section class="screen" data-screen="s9" data-title="S9 – Subscription list" data-tab="s9">
+      <div class="safe-top"></div>
+      <div class="offline-bar">You’re offline, showing the latest data</div>
+      <div class="topbar"><span class="topbar__title topbar__title--left">Subscriptions</span><button type="button" class="icon-btn" aria-label="Sort" data-open="sheet-sort"><svg class="icon"><use href="#i-sort"/></svg></button></div>
+      <div class="screen__body" data-st="default loading error">
+        <label class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" type="search" id="s9-search" placeholder="Search by name" aria-label="Search by name"></label>
+        <div class="chips" id="s9-chips">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="active">Active</button>
+          <button type="button" class="chip" data-filter="trial">Trial</button>
+          <button type="button" class="chip" data-filter="paused">Paused</button>
+          <button type="button" class="chip" data-filter="cancelled">Cancelled</button>
+        </div>
+        <div class="segmented" id="s9-mode">
+          <button type="button" data-mode="billed" aria-pressed="true">As billed</button>
+          <button type="button" data-mode="monthly">Monthly</button>
+        </div>
+        <div data-st="default" class="stack">
+          <div class="list" id="s9-list"></div>
+          <p class="small muted center" style="margin:0" id="s9-total"></p>
+          <div style="height:60px"></div>
+        </div>
+        <div data-st="loading" class="list">
+          <div class="row row--static"><div class="skeleton" style="width:40px;height:40px"></div><div class="grow stack-sm"><div class="skeleton" style="height:12px;width:60%"></div><div class="skeleton" style="height:10px;width:40%"></div></div></div>
+          <div class="row row--static"><div class="skeleton" style="width:40px;height:40px"></div><div class="grow stack-sm"><div class="skeleton" style="height:12px;width:50%"></div><div class="skeleton" style="height:10px;width:30%"></div></div></div>
+          <div class="row row--static"><div class="skeleton" style="width:40px;height:40px"></div><div class="grow stack-sm"><div class="skeleton" style="height:12px;width:70%"></div><div class="skeleton" style="height:10px;width:35%"></div></div></div>
+        </div>
+        <div data-st="error" class="card error-card">
+          <svg class="icon" style="width:32px;height:32px;color:var(--color-danger)"><use href="#i-alert"/></svg>
+          <strong>Couldn’t load the list</strong>
+          <button type="button" class="btn btn--secondary btn--small" data-retry>Try again</button>
+        </div>
+      </div>
+      <div class="empty" data-st="empty">
+        <div class="empty__art"><svg class="icon"><use href="#i-list"/></svg></div>
+        <h2>No subscriptions</h2>
+        <p>Add your first one and Tally will start keeping an eye on payments.</p>
+        <button type="button" class="btn btn--primary" data-go="s11">Add subscription</button>
+      </div>
+      <button type="button" class="fab" data-go="s11" aria-label="Add subscription"><svg class="icon"><use href="#i-plus"/></svg></button>
+      <nav class="tabbar" aria-label="Main navigation"></nav>
+    </section>
+
+    <!-- S10 Detail -->
+    <section class="screen" data-screen="s10" data-title="S10 – Subscription detail" data-tab="s9">
+      <div class="safe-top"></div>
+      <div class="offline-bar">You’re offline, showing the latest data</div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title"></span><div class="topbar__side topbar__side--end"><button type="button" class="link" data-go="s12" data-edit>Edit</button></div></div>
+      <div class="screen__body" data-st="default">
+        <div class="stack center" style="align-items:center">
+          <span class="logo logo--lg" id="s10-logo">N</span>
+          <h2 style="margin:0;font-size:var(--text-xl)" id="s10-name">Netflix</h2>
+          <span class="small muted"><span id="s10-cat">Entertainment</span> · <span class="tag tag--accent" id="s10-status">Active</span></span>
+        </div>
+        <div class="card">
+          <p class="card__title">Payment</p>
+          <span class="big-number" style="font-size:var(--text-xl)" id="s10-amount">CZK 319 / month</span>
+          <dl>
+            <div class="kv"><dt>Monthly</dt><dd id="s10-month">CZK 319</dd></div>
+            <div class="kv"><dt>Yearly</dt><dd id="s10-year">CZK 3,828</dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <p class="card__title">Dates</p>
+          <dl>
+            <div class="kv"><dt>Next payment</dt><dd id="s10-next">Dec 11 (tomorrow)</dd></div>
+            <div class="kv"><dt>Since</dt><dd id="s10-since"></dd></div>
+            <div class="kv" id="s10-trial-row"><dt>Trial ends</dt><dd id="s10-trial"></dd></div>
+            <div class="kv"><dt>Paid in total (estimate)</dt><dd id="s10-paid"></dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <p class="card__title">Details</p>
+          <dl>
+            <div class="kv"><dt>Reminder</dt><dd>1 day before at 9:00</dd></div>
+            <div class="kv"><dt>Payment method</dt><dd>Revolut</dd></div>
+            <div class="kv"><dt>Note</dt><dd>Shared family account</dd></div>
+          </dl>
+        </div>
+        <button type="button" class="btn btn--secondary" data-toast="Opens the cancellation page in the web browser"><svg class="icon"><use href="#i-link"/></svg>How to cancel</button>
+        <div class="list">
+          <button type="button" class="row" id="s10-pause"><span class="row__main"><span class="row__title">Pause</span><span class="row__sub">Won’t be counted or reminded</span></span></button>
+          <button type="button" class="row" data-open="dialog-cancel"><span class="row__main"><span class="row__title">Mark as cancelled</span><span class="row__sub">Moves to the archive</span></span></button>
+          <button type="button" class="row row--danger" data-open="dialog-delete"><span class="row__main"><span class="row__title">Delete</span></span></button>
+        </div>
+      </div>
+      <div class="screen__body" data-st="loading">
+        <div class="skeleton" style="width:64px;height:64px;align-self:center"></div>
+        <div class="skeleton" style="height:24px;width:50%;align-self:center"></div>
+        <div class="skeleton" style="height:130px"></div><div class="skeleton" style="height:160px"></div>
+      </div>
+      <div class="empty" data-st="error empty">
+        <div class="empty__art"><svg class="icon"><use href="#i-alert"/></svg></div>
+        <h2>This subscription no longer exists</h2>
+        <p>It may have been deleted on another device.</p>
+        <button type="button" class="btn btn--secondary" data-back>Back</button>
+      </div>
+    </section>
+
+    <!-- S11 Výběr z katalogu (modal) -->
+    <section class="screen" data-screen="s11" data-title="S11 – Catalog picker">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div><span class="topbar__title">Add subscription</span><div class="topbar__side"></div></div>
+      <div class="screen__body">
+        <label class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" type="search" id="s11-search" placeholder="Search services" aria-label="Search services"></label>
+        <div class="list"><button type="button" class="row" data-go="s12" data-custom><span class="logo"><svg class="icon"><use href="#i-plus"/></svg></span><span class="row__main"><span class="row__title">Custom subscription</span><span class="row__sub">A service that isn’t in the catalog</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button></div>
+        <div data-st="loading" class="stack">
+          <div class="skeleton" style="height:80px"></div><div class="skeleton" style="height:240px"></div>
+        </div>
+        <div data-st="default empty error" class="stack" id="s11-browse">
+          <div class="section-head"><h2>Popular</h2></div>
+          <div class="h-scroll" id="s11-popular"></div>
+          <div class="stack" id="s11-cats"></div>
+        </div>
+        <div class="stack hidden" id="s11-results-wrap">
+          <div class="list" id="s11-results"></div>
+          <div class="empty hidden" id="s11-noresult" style="padding:var(--space-4)">
+            <p>“<span id="s11-q"></span>” isn’t in the catalog.</p>
+            <button type="button" class="btn btn--secondary btn--small" data-go="s12" data-custom>Add as custom</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S12 Formulář (modal) -->
+    <section class="screen" data-screen="s12" data-title="S12 – Subscription form">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="link" id="s12-cancel">Cancel</button></div><span class="topbar__title" id="s12-title">New subscription</span><div class="topbar__side topbar__side--end"><button type="submit" form="s12-form" class="link">Save</button></div></div>
+      <div class="offline-bar">You’re offline. You can save once you’re back online.</div>
+      <form class="screen__body" id="s12-form" novalidate>
+        <div class="stack center" style="align-items:center">
+          <span class="logo logo--lg" id="s12-logo">?</span>
+          <div class="swatches" aria-label="Colour">
+            <button type="button" class="swatch" style="background:#c9d6f5" aria-label="Blue" aria-pressed="true"></button>
+            <button type="button" class="swatch" style="background:#f5dcc9" aria-label="Orange"></button>
+            <button type="button" class="swatch" style="background:#d2ecd0" aria-label="Green"></button>
+            <button type="button" class="swatch" style="background:#e6d6f2" aria-label="Purple"></button>
+          </div>
+        </div>
+        <div class="field" data-validate="required">
+          <label class="field__label" for="s12-name">Name</label>
+          <input class="input" id="s12-name" maxlength="50" placeholder="e.g. Netflix">
+          <span class="field__error">Enter a name.</span>
+        </div>
+        <div class="field" data-validate="amount">
+          <label class="field__label" for="s12-amount">Amount</label>
+          <div class="input-row">
+            <input class="input" id="s12-amount" inputmode="decimal" placeholder="0">
+            <select class="input input--narrow" aria-label="Currency"><option>CZK</option><option>EUR</option><option>USD</option></select>
+          </div>
+          <span class="field__error">Enter an amount greater than 0 (max. 2 decimal places).</span>
+        </div>
+        <div class="field">
+          <span class="field__label">Interval</span>
+          <div class="segmented" data-single>
+            <button type="button">Weekly</button><button type="button" aria-pressed="true">Monthly</button><button type="button">Quarterly</button><button type="button">Yearly</button><button type="button">Custom</button>
+          </div>
+        </div>
+        <div class="field" data-validate="required">
+          <label class="field__label" for="s12-date">Next payment date</label>
+          <input class="input" id="s12-date" type="date">
+          <span class="field__error">Pick a date.</span>
+        </div>
+        <div class="card" style="flex-direction:row;align-items:center">
+          <div class="grow"><strong class="small">Free trial</strong><br><span class="xs muted">The price starts counting after it ends</span></div>
+          <label class="switch"><input type="checkbox" id="s12-trial" aria-label="Free trial"><span></span></label>
+        </div>
+        <div class="field hidden" id="s12-trial-field" data-validate="required-if-visible">
+          <label class="field__label" for="s12-trial-end">Trial end date</label>
+          <input class="input" id="s12-trial-end" type="date">
+          <span class="field__error">Pick the trial end date.</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s12-cat">Category <span class="muted">(optional)</span></label>
+          <select class="input" id="s12-cat" data-dynamic><option>Entertainment</option><option>Music</option><option>Software</option><option>Cloud</option><option>Health and fitness</option><option>News</option><option>Phone and internet</option><option>Other</option></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s12-pay">Payment method <span class="muted">(optional)</span></label>
+          <input class="input" id="s12-pay" placeholder="e.g. Revolut">
+        </div>
+        <div class="field" data-validate="url">
+          <label class="field__label" for="s12-url">Cancellation URL <span class="muted">(optional)</span></label>
+          <input class="input" id="s12-url" type="url" placeholder="https://">
+          <span class="field__error">Enter a valid address starting with https://</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s12-note">Note <span class="muted">(optional)</span></label>
+          <input class="input" id="s12-note">
+        </div>
+        <div class="field">
+          <span class="field__label">Reminder</span>
+          <div class="segmented" data-single>
+            <button type="button" aria-pressed="true">Default (1 day)</button><button type="button">Custom</button><button type="button">Off</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary">Save</button>
+        <div style="height:24px"></div>
+      </form>
+    </section>
+
+    <!-- S13 Nastavení -->
+    <section class="screen" data-screen="s13" data-title="S13 – Settings" data-tab="s13">
+      <div class="safe-top"></div>
+      <div class="topbar"><span class="topbar__title topbar__title--left">Settings</span></div>
+      <div class="screen__body">
+        <div class="list"><button type="button" class="row" data-go="s15"><span class="logo" style="border-radius:50%">T</span><span class="row__main"><span class="row__title">tereza@example.com</span><span class="row__sub">Account and sign-in</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button></div>
+        <h2 class="xs muted" style="margin:0;text-transform:uppercase;letter-spacing:.06em">General</h2>
+        <div class="list">
+          <button type="button" class="row" data-open="sheet-currency"><span class="row__main"><span class="row__title">Main currency</span></span><span class="small muted">CZK</span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+          <div class="row row--static"><span class="row__main"><span class="row__title">Language</span></span><select class="input" id="s13-lang" style="width:auto;min-height:36px" aria-label="Language"><option value="en">English</option><option value="cs">Čeština</option></select></div>
+          <div class="row row--static"><span class="row__main"><span class="row__title">Appearance</span></span><select class="input" id="s13-theme" style="width:auto;min-height:36px" aria-label="Appearance"><option value="light">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+        </div>
+        <h2 class="xs muted" style="margin:0;text-transform:uppercase;letter-spacing:.06em">Reminders</h2>
+        <div class="list">
+          <div class="row row--static"><span class="row__main"><span class="row__title">Payment reminders</span></span><label class="switch"><input type="checkbox" checked aria-label="Payment reminders"><span></span></label></div>
+          <div class="row row--static"><span class="row__main"><span class="row__title">Days before</span></span><select class="input" style="width:auto;min-height:36px" aria-label="Days before"><option>On the day</option><option selected>1 day</option><option>3 days</option><option>7 days</option></select></div>
+          <div class="row row--static"><span class="row__main"><span class="row__title">Time</span></span><input class="input" type="time" value="09:00" style="width:auto;min-height:36px" aria-label="Reminder time"></div>
+          <div class="row row--static"><span class="row__main"><span class="row__title">Trial ending</span><span class="row__sub">3 days and 1 day before</span></span><label class="switch"><input type="checkbox" checked aria-label="Remind me when a trial ends"><span></span></label></div>
+        </div>
+        <h2 class="xs muted" style="margin:0;text-transform:uppercase;letter-spacing:.06em">Data</h2>
+        <div class="list"><button type="button" class="row" data-go="s14"><span class="row__main"><span class="row__title">Categories</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button></div>
+        <h2 class="xs muted" style="margin:0;text-transform:uppercase;letter-spacing:.06em">About</h2>
+        <div class="list">
+          <button type="button" class="row"><span class="row__main"><span class="row__title">Feedback</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="row"><span class="row__main"><span class="row__title">Rate the app</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="row"><span class="row__main"><span class="row__title">Terms of use</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="row"><span class="row__main"><span class="row__title">Privacy policy</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+          <div class="row row--static"><span class="row__main"><span class="row__title">Version</span></span><span class="small muted">1.0.0 (1)</span></div>
+        </div>
+      </div>
+      <nav class="tabbar" aria-label="Main navigation"></nav>
+    </section>
+
+    <!-- S14 Kategorie -->
+    <section class="screen" data-screen="s14" data-title="S14 – Categories" data-tab="s13">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title">Category</span><div class="topbar__side topbar__side--end"><button type="button" class="icon-btn" data-open="sheet-category" aria-label="Add category"><svg class="icon"><use href="#i-plus"/></svg></button></div></div>
+      <div class="screen__body">
+        <div data-st="loading" class="skeleton" style="height:400px"></div>
+        <div data-st="default empty error offline" class="stack">
+          <h2 class="xs muted" style="margin:0;text-transform:uppercase;letter-spacing:.06em">Default</h2>
+          <div class="list" id="s14-default"></div>
+          <h2 class="xs muted" style="margin:0;text-transform:uppercase;letter-spacing:.06em">Custom</h2>
+          <div class="list">
+            <button type="button" class="row" data-open="sheet-category"><span class="dot" style="background:#9a7bd1"></span><span class="row__main"><span class="row__title">Education</span></span><span class="small muted">1</span></button>
+          </div>
+          <button type="button" class="btn btn--secondary" data-open="sheet-category"><svg class="icon"><use href="#i-plus"/></svg>Add category</button>
+          <p class="xs muted center" style="margin:0">Default categories can be renamed and recoloured. When you delete a custom category, its subscriptions move to Other.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- S15 Účet -->
+    <section class="screen" data-screen="s15" data-title="S15 – Account" data-tab="s13">
+      <div class="safe-top"></div>
+      <div class="topbar"><div class="topbar__side"><button type="button" class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button></div><span class="topbar__title">Account</span><div class="topbar__side"></div></div>
+      <div class="screen__body">
+        <div class="list">
+          <div class="row row--static"><span class="row__main"><span class="row__sub">Email</span><span class="row__title">tereza@example.com</span></span></div>
+          <div class="row row--static"><span class="row__main"><span class="row__sub">Sign-in</span><span class="row__title">Email and password</span></span></div>
+          <button type="button" class="row" data-open="sheet-password"><span class="row__main"><span class="row__title">Change password</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="row" data-toast="Opens an email requesting a data export"><span class="row__main"><span class="row__title">Request data export</span><span class="row__sub">We’ll email you your data (GDPR)</span></span><svg class="icon muted"><use href="#i-chevron"/></svg></button>
+        </div>
+        <button type="button" class="btn btn--secondary" data-open="dialog-logout">Log out</button>
+        <div class="grow"></div>
+        <button type="button" class="btn btn--danger" data-open="dialog-delete-account">Delete account</button>
+      </div>
+    </section>
+
+    <!-- ============ Overlaye ============ -->
+    <div class="overlay overlay--bottom" id="sheet-currency" role="dialog" aria-label="Main currency">
+      <div class="sheet">
+        <span class="sheet__grip"></span>
+        <h2>Main currency</h2>
+        <label class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search currencies" aria-label="Search currencies"></label>
+        <div class="list">
+          <button type="button" class="row" data-currency="CZK – Czech koruna"><span class="row__main"><span class="row__title">CZK – Czech koruna</span></span><svg class="icon" style="color:var(--color-accent)"><use href="#i-check"/></svg></button>
+          <button type="button" class="row" data-currency="EUR – Euro"><span class="row__main"><span class="row__title">EUR – Euro</span></span></button>
+          <button type="button" class="row" data-currency="USD – US dollar"><span class="row__main"><span class="row__title">USD – US dollar</span></span></button>
+          <button type="button" class="row" data-currency="GBP – British pound"><span class="row__main"><span class="row__title">GBP – British pound</span></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay overlay--bottom" id="sheet-sort" role="dialog" aria-label="Sorting">
+      <div class="sheet">
+        <span class="sheet__grip"></span>
+        <h2>Sort and filter</h2>
+        <span class="field__label">Sort by</span>
+        <div class="segmented" data-single><button type="button" aria-pressed="true">Upcoming payments</button><button type="button">Price</button><button type="button">Name (A–Z)</button></div>
+        <span class="field__label">Category</span>
+        <div class="chips" style="flex-wrap:wrap"><button type="button" class="chip" aria-pressed="true">All</button><button type="button" class="chip">Entertainment</button><button type="button" class="chip">Music</button><button type="button" class="chip">Software</button><button type="button" class="chip">Cloud</button><button type="button" class="chip">Health and fitness</button></div>
+        <button type="button" class="btn btn--primary" data-close>Apply</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--bottom" id="sheet-category" role="dialog" aria-label="Category">
+      <div class="sheet">
+        <span class="sheet__grip"></span>
+        <h2>Category</h2>
+        <div class="field"><label class="field__label" for="cat-name">Name</label><input class="input" id="cat-name" maxlength="30" placeholder="e.g. Education"></div>
+        <span class="field__label">Colour</span>
+        <div class="swatches" id="cat-swatches"></div>
+        <button type="button" class="btn btn--primary" data-close data-toast="Category saved">Save</button>
+        <button type="button" class="btn btn--danger" data-close data-toast="Category deleted, subscriptions moved to Other">Delete category</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--bottom" id="sheet-password" role="dialog" aria-label="Change password">
+      <div class="sheet">
+        <span class="sheet__grip"></span>
+        <h2>Change password</h2>
+        <div class="field"><label class="field__label" for="pw-old">Current password</label><input class="input" id="pw-old" type="password"></div>
+        <div class="field"><label class="field__label" for="pw-new">New password</label><input class="input" id="pw-new" type="password"><span class="field__hint">At least 8 characters, different from the current one</span></div>
+        <div class="field"><label class="field__label" for="pw-new2">Repeat new password</label><input class="input" id="pw-new2" type="password"></div>
+        <button type="button" class="btn btn--primary" data-close data-toast="Password changed">Save</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--center" id="dialog-delete" role="alertdialog" aria-label="Delete subscription">
+      <div class="dialog">
+        <h2>Delete permanently?</h2>
+        <p>The subscription and its history will be deleted. If you just don’t want to pay for it, mark it as cancelled.</p>
+        <button type="button" class="btn btn--primary" style="background:var(--color-danger)" id="confirm-delete">Delete</button>
+        <button type="button" class="btn btn--ghost" data-close>Keep</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--center" id="dialog-cancel" role="alertdialog" aria-label="Mark as cancelled">
+      <div class="dialog">
+        <h2>Cancelled since when?</h2>
+        <input class="input" type="date" aria-label="Cancellation date">
+        <button type="button" class="btn btn--primary" data-close data-toast="Moved to cancelled">Mark as cancelled</button>
+        <button type="button" class="btn btn--ghost" data-close>Back</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--center" id="dialog-discard" role="alertdialog" aria-label="Discard changes">
+      <div class="dialog">
+        <h2>Discard changes?</h2>
+        <p>Unsaved details will be lost.</p>
+        <button type="button" class="btn btn--primary" style="background:var(--color-danger)" id="confirm-discard">Discard</button>
+        <button type="button" class="btn btn--ghost" data-close>Keep editing</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--center" id="dialog-logout" role="alertdialog" aria-label="Log out">
+      <div class="dialog">
+        <h2>Log out?</h2>
+        <p>Reminders on this phone will stop until you log in again.</p>
+        <button type="button" class="btn btn--primary" id="confirm-logout">Log out</button>
+        <button type="button" class="btn btn--ghost" data-close>Stay logged in</button>
+      </div>
+    </div>
+
+    <div class="overlay overlay--center" id="dialog-delete-account" role="alertdialog" aria-label="Delete account">
+      <div class="dialog">
+        <h2>Delete account?</h2>
+        <p>We’ll delete your account and all data. This can’t be undone. Type DELETE to confirm.</p>
+        <input class="input" id="delete-confirm-input" aria-label="Type DELETE" placeholder="DELETE" autocomplete="off">
+        <button type="button" class="btn btn--primary" style="background:var(--color-danger)" id="confirm-delete-account" disabled>Delete account</button>
+        <button type="button" class="btn btn--ghost" data-close>Cancel</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"><span id="toast-text"></span><button type="button" id="toast-undo" class="hidden">Undo</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   i18n – English is the source language, Czech is a dictionary.
+   Keys are the English strings (gettext style), so the same
+   dictionary can move to i18next in React Native.
+   ========================================================= */
+const CS = {
+ "Categories": "Kategorie",
+ "Netflix renews tomorrow": "Netflix se zítra obnoví",
+ "CZK 319 · cancel in time if you don’t need it": "319 Kč · zrušte včas, pokud ho nepotřebujete",
+ "Hi-fi prototype of 15 screens. Click inside the phone, or jump to a screen from the list.": "Hi-fi prototyp 15 screenů. Klikejte přímo v telefonu, nebo skočte na screen ze seznamu.",
+ "Tally – hi-fi design": "Tally – hi-fi design",
+ "Prototype controls": "Ovládání prototypu",
+ "Tally – MVP wireframes": "Tally – wireframy MVP",
+ "Clickable prototype of 15 screens. Click inside the phone, or jump to a screen from the list.": "Klikací prototyp 15 screenů. Klikejte přímo v telefonu, nebo skočte na screen ze seznamu.",
+ "Screen state": "Stav screenu",
+ "Empty": "Prázdný",
+ "Loading": "Načítání",
+ "Error": "Chyba",
+ "Appearance": "Vzhled",
+ "Light": "Světlý",
+ "Dark": "Tmavý",
+ "Screens": "Screeny",
+ "Sign-in and onboarding": "Přihlášení a onboarding",
+ "S3 Sign up": "S3 Registrace",
+ "S4 Log in": "S4 Přihlášení",
+ "S5 Forgot password": "S5 Zapomenuté heslo",
+ "S6 Currency and notifications": "S6 Měna a notifikace",
+ "S7 Quick service picker": "S7 Rychlý výběr služeb",
+ "Main app": "Hlavní appka",
+ "S8 Overview": "S8 Přehled",
+ "S9 Subscription list": "S9 Seznam předplatných",
+ "S10 Subscription detail": "S10 Detail předplatného",
+ "S13 Settings": "S13 Nastavení",
+ "S14 Categories": "S14 Kategorie",
+ "S15 Account": "S15 Účet",
+ "Modals": "Modální okna",
+ "S11 Catalog picker": "S11 Výběr z katalogu",
+ "S12 Subscription form": "S12 Formulář předplatného",
+ "Continue (automatic in the app)": "Pokračovat (v appce automaticky)",
+ "Loading…": "Načítám…",
+ "Continues automatically in the app. Tap for the next step.": "V appce pokračuje automaticky. Klepněte pro další krok.",
+ "Skip": "Přeskočit",
+ "Illustration 1": "Ilustrace 1",
+ "All your subscriptions in one place": "Všechna předplatná na jednom místě",
+ "Netflix, Spotify, the gym and your phone plan. Clear, no spreadsheets.": "Netflix, Spotify, posilovna i telefon. Přehledně a bez tabulek.",
+ "Next": "Další",
+ "I have an account": "Mám účet",
+ "S3 – Sign up": "S3 – Registrace",
+ "Back": "Zpět",
+ "Create your account": "Vytvořte si účet",
+ "Continue with Apple": "Pokračovat s Apple",
+ "Continue with Google": "Pokračovat s Google",
+ "or with email": "nebo e-mailem",
+ "Email": "E-mail",
+ "you@email.com": "vas@email.cz",
+ "Enter a valid email.": "Zadejte platný e-mail.",
+ "Password": "Heslo",
+ "Show password": "Zobrazit heslo",
+ "At least 8 characters": "Minimálně 8 znaků",
+ "Password must be at least 8 characters.": "Heslo musí mít aspoň 8 znaků.",
+ "I agree to the": "Souhlasím s",
+ "terms": "podmínkami",
+ "and": "a",
+ "privacy policy": "zásadami ochrany soukromí",
+ "Create account": "Vytvořit účet",
+ "Already have an account?": "Už máte účet?",
+ "Log in": "Přihlásit se",
+ "S4 – Log in": "S4 – Přihlášení",
+ "Welcome back": "Vítejte zpět",
+ "Incorrect email or password.": "Nesprávný e-mail nebo heslo.",
+ "Enter your password.": "Zadejte heslo.",
+ "Forgot password?": "Zapomenuté heslo?",
+ "No account yet?": "Nemáte účet?",
+ "Sign up": "Zaregistrujte se",
+ "S5 – Forgot password": "S5 – Zapomenuté heslo",
+ "Forgot password": "Zapomenuté heslo",
+ "Step (prototype only)": "Krok (jen v prototypu)",
+ "1 Email": "1 E-mail",
+ "2 Sent": "2 Odesláno",
+ "3 New password": "3 Nové heslo",
+ "We’ll send you a link to set a new password.": "Pošleme vám odkaz pro nastavení nového hesla.",
+ "Send link": "Poslat odkaz",
+ "Check your email": "Zkontrolujte e-mail",
+ "If an account exists for this address, we’ve sent it a link. It’s valid for 1 hour.": "Pokud k adrese existuje účet, poslali jsme na ni odkaz. Platí 1 hodinu.",
+ "Open email": "Otevřít e-mail",
+ "Resend (0:59)": "Poslat znovu (0:59)",
+ "New password": "Nové heslo",
+ "Repeat password": "Zopakovat heslo",
+ "Passwords don’t match.": "Hesla se neshodují.",
+ "Save password": "Uložit heslo",
+ "S6 – Currency and notifications": "S6 – Měna a notifikace",
+ "Step 1 of 2": "Krok 1 ze 2",
+ "Let’s set things up": "Nastavíme to za vás",
+ "Main currency": "Hlavní měna",
+ "CZK – Czech koruna": "CZK – Česká koruna",
+ "Based on your phone’s region. Totals are shown in this currency.": "Podle regionu telefonu. Součty uvidíte v této měně.",
+ "We’ll remind you before you pay": "Připomeneme vám platbu",
+ "We’ll let you know the day before a payment, so you have time to cancel.": "Dáme vám vědět den před platbou, ať stihnete předplatné zrušit.",
+ "System dialog: allow notifications": "Systémový dialog: povolit notifikace",
+ "Allow notifications": "Povolit notifikace",
+ "Not now": "Teď ne",
+ "S7 – Quick service picker": "S7 – Rychlý výběr služeb",
+ "Step 2 of 2": "Krok 2 ze 2",
+ "What do you pay for?": "Co platíte?",
+ "Search services": "Hledat službu",
+ "When do you pay?": "Kdy platíte?",
+ "Add the plan and the next payment date.": "Doplňte tarif a datum příští platby.",
+ "Pick services": "Vyberte služby",
+ "S8 – Overview": "S8 – Přehled",
+ "You’re offline, showing the latest data": "Jste offline, zobrazujeme poslední data",
+ "December": "Prosinec",
+ "Settings and account": "Nastavení a účet",
+ "Monthly on subscriptions": "Měsíčně za předplatná",
+ "CZK 0": "0 Kč",
+ "per year ·": "ročně ·",
+ "active": "aktivních",
+ "Disney+ trial ends in 2 days": "Trial Disney+ končí za 2 dny",
+ "Then CZK 249 a month": "Pak 249 Kč měsíčně",
+ "Turn on reminders so you never miss a payment.": "Zapněte připomínky, ať vám neuteče žádná platba.",
+ "Close": "Zavřít",
+ "Upcoming payments": "Nejbližší platby",
+ "See all": "Zobrazit vše",
+ "By category": "Podle kategorií",
+ "Nothing here yet": "Zatím tu nic není",
+ "Add your first subscription to see how much you pay each month.": "Přidejte první předplatné a uvidíte, kolik měsíčně platíte.",
+ "Add subscription": "Přidat předplatné",
+ "Couldn’t load your data": "Nepodařilo se načíst data",
+ "Check your connection and try again.": "Zkontrolujte připojení a zkuste to znovu.",
+ "Try again": "Zkusit znovu",
+ "Main navigation": "Hlavní navigace",
+ "S9 – Subscription list": "S9 – Seznam předplatných",
+ "Subscriptions": "Předplatná",
+ "Sort": "Řadit",
+ "Search by name": "Hledat podle názvu",
+ "All": "Vše",
+ "Active": "Aktivní",
+ "Paused": "Pozastavené",
+ "Cancelled": "Zrušené",
+ "As billed": "Jak se platí",
+ "Monthly": "Měsíčně",
+ "Couldn’t load the list": "Seznam se nepodařilo načíst",
+ "No subscriptions": "Žádná předplatná",
+ "Add your first one and Tally will start keeping an eye on payments.": "Přidejte první a Tally vám začne hlídat platby.",
+ "S10 – Subscription detail": "S10 – Detail předplatného",
+ "Edit": "Upravit",
+ "Entertainment": "Zábava",
+ "Payment": "Platba",
+ "CZK 319 / month": "319 Kč / měsíc",
+ "CZK 319": "319 Kč",
+ "Yearly": "Ročně",
+ "CZK 3,828": "3 828 Kč",
+ "Dates": "Termíny",
+ "Next payment": "Příští platba",
+ "Dec 11 (tomorrow)": "11. 12. (zítra)",
+ "Since": "Od",
+ "Trial ends": "Konec trialu",
+ "Dec 12 (in 2 days)": "12. 12. (za 2 dny)",
+ "Paid in total (estimate)": "Zaplaceno celkem (odhad)",
+ "CZK 9,570": "9 570 Kč",
+ "Details": "Detaily",
+ "Reminder": "Připomínka",
+ "1 day before at 9:00": "1 den předem v 9:00",
+ "Payment method": "Způsob platby",
+ "Note": "Poznámka",
+ "Shared family account": "Sdílený účet s rodinou",
+ "Opens the cancellation page in the web browser": "Otevře stránku pro zrušení ve webovém prohlížeči",
+ "How to cancel": "Jak zrušit",
+ "Pause": "Pozastavit",
+ "Won’t be counted or reminded": "Nebude se počítat ani připomínat",
+ "Mark as cancelled": "Označit jako zrušené",
+ "Moves to the archive": "Přesune se do archivu",
+ "Delete": "Smazat",
+ "This subscription no longer exists": "Předplatné už neexistuje",
+ "It may have been deleted on another device.": "Možná bylo smazáno na jiném zařízení.",
+ "S11 – Catalog picker": "S11 – Výběr z katalogu",
+ "Custom subscription": "Vlastní předplatné",
+ "A service that isn’t in the catalog": "Služba, která v katalogu není",
+ "Popular": "Populární",
+ "“": "Služba „",
+ "” isn’t in the catalog.": "“ v katalogu není.",
+ "Add as custom": "Přidat jako vlastní",
+ "S12 – Subscription form": "S12 – Formulář předplatného",
+ "Cancel": "Zrušit",
+ "New subscription": "Nové předplatné",
+ "Save": "Uložit",
+ "You’re offline. You can save once you’re back online.": "Jste offline. Uložit půjde po připojení.",
+ "Colour": "Barva",
+ "Blue": "Modrá",
+ "Orange": "Oranžová",
+ "Green": "Zelená",
+ "Purple": "Fialová",
+ "Name": "Název",
+ "e.g. Netflix": "např. Netflix",
+ "Enter a name.": "Zadejte název.",
+ "Amount": "Částka",
+ "Currency": "Měna",
+ "Enter an amount greater than 0 (max. 2 decimal places).": "Zadejte částku větší než 0 (max. 2 desetinná místa).",
+ "Weekly": "Týdně",
+ "Quarterly": "Čtvrtletně",
+ "Custom": "Vlastní",
+ "Next payment date": "Datum příští platby",
+ "Pick a date.": "Vyberte datum.",
+ "Free trial": "Zkušební doba",
+ "The price starts counting after it ends": "Cena se začne počítat po jejím konci",
+ "Trial end date": "Konec zkušební doby",
+ "Pick the trial end date.": "Vyberte datum konce trialu.",
+ "Category": "Kategorie",
+ "(optional)": "(volitelné)",
+ "Music": "Hudba",
+ "Health and fitness": "Zdraví a sport",
+ "News": "Zprávy",
+ "Phone and internet": "Telefon a internet",
+ "Other": "Ostatní",
+ "e.g. Revolut": "např. Revolut",
+ "Cancellation URL": "URL pro zrušení",
+ "Enter a valid address starting with https://": "Zadejte platnou adresu začínající https://",
+ "Default (1 day)": "Výchozí (1 den)",
+ "Off": "Vypnuto",
+ "S13 – Settings": "S13 – Nastavení",
+ "Settings": "Nastavení",
+ "Account and sign-in": "Účet a přihlášení",
+ "General": "Obecné",
+ "Language": "Jazyk",
+ "Trial ending": "Konec zkušební doby",
+ "Name (A–Z)": "Názvu",
+ "System default": "Podle systému",
+ "Reminders": "Připomínky",
+ "Payment reminders": "Připomínky plateb",
+ "Days before": "Kolik dní předem",
+ "On the day": "V den platby",
+ "1 day": "1 den",
+ "3 days": "3 dny",
+ "7 days": "7 dní",
+ "Time": "Čas",
+ "Reminder time": "Čas připomínky",
+ "3 days and 1 day before": "3 dny a 1 den předem",
+ "Remind me when a trial ends": "Upozornit na konec trialu",
+ "About": "O appce",
+ "Feedback": "Zpětná vazba",
+ "Rate the app": "Ohodnoťte appku",
+ "Terms of use": "Podmínky použití",
+ "Privacy policy": "Zásady ochrany soukromí",
+ "Version": "Verze",
+ "S14 – Categories": "S14 – Kategorie",
+ "Add category": "Přidat kategorii",
+ "Default": "Výchozí",
+ "Education": "Vzdělávání",
+ "Default categories can be renamed and recoloured. When you delete a custom category, its subscriptions move to Other.": "Výchozí kategorie lze přejmenovat a přebarvit. Po smazání vlastní kategorie se předplatná přesunou do Ostatní.",
+ "S15 – Account": "S15 – Účet",
+ "Account": "Účet",
+ "Sign-in": "Přihlášení",
+ "Email and password": "E-mail a heslo",
+ "Change password": "Změnit heslo",
+ "Opens an email requesting a data export": "Otevře e-mail s žádostí o export dat",
+ "Request data export": "Požádat o export dat",
+ "We’ll email you your data (GDPR)": "Pošleme vám data e-mailem (GDPR)",
+ "Log out": "Odhlásit se",
+ "Delete account": "Smazat účet",
+ "Search currencies": "Hledat měnu",
+ "USD – US dollar": "USD – Americký dolar",
+ "GBP – British pound": "GBP – Britská libra",
+ "Sorting": "Řazení",
+ "Sort and filter": "Řadit a filtrovat",
+ "Sort by": "Řadit podle",
+ "Price": "Ceny",
+ "Apply": "Použít",
+ "e.g. Education": "např. Vzdělávání",
+ "Category saved": "Kategorie uložena",
+ "Category deleted, subscriptions moved to Other": "Kategorie smazána, předplatná přesunuta do Ostatní",
+ "Delete category": "Smazat kategorii",
+ "Current password": "Současné heslo",
+ "At least 8 characters, different from the current one": "Min. 8 znaků, odlišné od současného",
+ "Repeat new password": "Zopakovat nové heslo",
+ "Password changed": "Heslo změněno",
+ "Delete subscription": "Smazat předplatné",
+ "Delete permanently?": "Smazat trvale?",
+ "The subscription and its history will be deleted. If you just don’t want to pay for it, mark it as cancelled.": "Předplatné a jeho historie se smažou. Pokud ho jen nechcete platit, označte ho jako zrušené.",
+ "Keep": "Ponechat",
+ "Cancelled since when?": "Od kdy je zrušené?",
+ "Cancellation date": "Datum zrušení",
+ "Moved to cancelled": "Přesunuto do zrušených",
+ "Discard changes": "Zahodit změny",
+ "Discard changes?": "Zahodit změny?",
+ "Unsaved details will be lost.": "Neuložené údaje se ztratí.",
+ "Discard": "Zahodit",
+ "Keep editing": "Pokračovat v úpravách",
+ "Log out?": "Odhlásit se?",
+ "Reminders on this phone will stop until you log in again.": "Připomínky na tomto telefonu se vypnou, dokud se znovu nepřihlásíte.",
+ "Stay logged in": "Zůstat přihlášen",
+ "Delete account?": "Smazat účet?",
+ "We’ll delete your account and all data. This can’t be undone. Type DELETE to confirm.": "Smažeme účet a všechna data. Tuto akci nejde vrátit. Pro potvrzení napište SMAZAT.",
+ "Type DELETE": "Napište SMAZAT",
+ "DELETE": "SMAZAT",
+ "Undo": "Vrátit",
+ "Gym": "Posilovna",
+ "Phone plan": "Mobilní tarif",
+ "month": "měsíc",
+ "year": "rok",
+ "Resume": "Obnovit",
+ "Resumed": "Obnoveno",
+ "Paused (toast)": "Pozastaveno",
+ "deleted": "smazáno",
+ "Added {n} subscriptions": "Přidáno předplatných: {n}",
+ "Saved": "Uloženo",
+ "Logged out": "Odhlášeno",
+ "Account deleted": "Účet smazán",
+ "You’re offline, you can save once you’re back online": "Jste offline, uložit půjde po připojení",
+ "Nothing matches the filter.": "Nic neodpovídá filtru.",
+ "Clear filters": "Zrušit filtry",
+ "{n} items · {sum} a month": "{n} položek · {sum} měsíčně",
+ "Continue ({n})": "Pokračovat ({n})",
+ "Done": "Hotovo",
+ "from {p} / month": "od {p} / měsíc",
+ "Get started": "Začít",
+ "Illustration {n}": "Ilustrace {n}",
+ "Overview": "Přehled",
+ "Paused tag": "Pozastaveno",
+ "Cancelled tag": "Zrušeno",
+ "Plan": "Tarif",
+ "Standard": "Standard",
+ "Premium": "Premium",
+ "Cancelled since {d}": "Zrušeno od {d}",
+ "{name} deleted": "{name} smazáno"
+};
+const LOCALES = { en: 'en-US', cs: 'cs-CZ' };
+let lang = 'en';
+const t = (s, vars = {}) => {
+  let out = lang === 'cs' ? (CS[s] ?? s) : s;
+  Object.entries(vars).forEach(([k, v]) => { out = out.replace(`{${k}}`, v); });
+  return out;
+};
+
+/* Prototype "today" so relative dates stay stable */
+const TODAY = new Date(2026, 11, 10);
+
+/* =========================================================
+   Mock data – mirrors Subscription / Category / CatalogService
+   Amounts are whole units here; in the app store minor units (integer).
+   ========================================================= */
+const BASE_CURRENCY = 'CZK';
+const CATEGORIES = [
+  { id: 'fun', name: 'Entertainment', color: '#6366f1' },
+  { id: 'music', name: 'Music', color: '#f97316' },
+  { id: 'software', name: 'Software', color: '#14b8a6' },
+  { id: 'cloud', name: 'Cloud', color: '#0ea5e9' },
+  { id: 'sport', name: 'Health and fitness', color: '#eab308' },
+  { id: 'news', name: 'News', color: '#94a3b8' },
+  { id: 'phone', name: 'Phone and internet', color: '#ec4899' },
+  { id: 'other', name: 'Other', color: '#a8a29e' }
+];
+
+const SUBS = [
+  { id: 'netflix', name: 'Netflix', letter: 'N', cat: 'fun', amount: 319, currency: 'CZK', unit: 'month', perMonth: 319, next: '2026-12-11', status: 'active' },
+  { id: 'disney', name: 'Disney+', letter: 'D', cat: 'fun', amount: 249, currency: 'CZK', unit: 'month', perMonth: 249, next: '2026-12-12', trialEnd: '2026-12-12', status: 'trial' },
+  { id: 'spotify', name: 'Spotify Duo', letter: 'S', cat: 'music', amount: 249, currency: 'CZK', unit: 'month', perMonth: 249, next: '2026-12-13', status: 'active' },
+  { id: 'icloud', name: 'iCloud+ 200 GB', letter: 'i', cat: 'cloud', amount: 79, currency: 'CZK', unit: 'month', perMonth: 79, next: '2026-12-15', status: 'active' },
+  { id: 'chatgpt', name: 'ChatGPT Plus', letter: 'C', cat: 'software', amount: 20, currency: 'USD', unit: 'month', perMonth: 470, next: '2026-12-18', status: 'active' },
+  { id: 'gym', name: 'Gym', letter: 'G', cat: 'sport', amount: 990, currency: 'CZK', unit: 'month', perMonth: 990, next: '2027-01-01', status: 'active' },
+  { id: 'phone', name: 'Phone plan', letter: 'P', cat: 'phone', amount: 449, currency: 'CZK', unit: 'month', perMonth: 449, next: '2027-01-05', status: 'active' },
+  { id: 'adobe', name: 'Adobe Lightroom', letter: 'A', cat: 'software', amount: 2900, currency: 'CZK', unit: 'year', perMonth: 242, next: '2027-03-14', status: 'active' },
+  { id: 'youtube', name: 'YouTube Premium', letter: 'Y', cat: 'fun', amount: 179, currency: 'CZK', unit: 'month', perMonth: 179, next: null, status: 'paused' },
+  { id: 'hbo', name: 'HBO Max', letter: 'H', cat: 'fun', amount: 199, currency: 'CZK', unit: 'month', perMonth: 199, next: null, status: 'cancelled' }
+];
+
+const CATALOG = ['Netflix', 'Spotify', 'YouTube Premium', 'iCloud+', 'Disney+', 'HBO Max', 'ChatGPT Plus', 'Apple Music', 'Google One', 'Microsoft 365', 'Adobe CC', 'Duolingo', 'Audible', 'Xbox Game Pass', 'Canva Pro'];
+
+const SCREEN_NOTES = {
+  en: {
+    s1: 'Checks the token and sends the user to S8, S6 or S2/S4. The Loading state shows an indicator after 2 s.',
+    s2: 'Three slides, one sentence each. Next / Skip, then Get started → S3. I have an account → S4.',
+    s3: 'Apple / Google or email + password. The button turns on only after agreeing to the terms. Try submitting an empty form.',
+    s4: 'The Error state shows “Incorrect email or password”. Forgot password → S5.',
+    s5: 'Three steps: email, confirmation, new password (from the deep link). The step switch is prototype-only.',
+    s6: 'Onboarding step 1 of 2. Currency prefilled from the region, notification permission with an explanation.',
+    s7: 'Tap to select services, Continue → plan and date, Done → S8. Skip → S8 in the empty state.',
+    s8: 'Main screen. Try the Empty, Loading, Error and Offline states in the left panel.',
+    s9: 'Status filters, search, “as billed / monthly” switch. Sorting top right.',
+    s10: 'Detail and actions. Delete shows a confirmation and a toast with Undo. Error state = the subscription no longer exists.',
+    s11: 'Catalog search (try “xyz” for no results), Custom subscription on top. Picking one → S12 prefilled.',
+    s12: 'Tap Save on an empty form to see validation. The Free trial switch reveals a date field.',
+    s13: 'Changes save immediately. Language switches English and Czech, Appearance switches light and dark.',
+    s14: 'Default and custom categories, edited in a bottom sheet.',
+    s15: 'Log out with confirmation; deleting the account requires typing DELETE.'
+  },
+  cs: {
+    s1: 'Ověří token a pošle uživatele na S8, S6 nebo S2/S4. Stav Načítání ukazuje indikátor po 2 s.',
+    s2: 'Tři slajdy s jednou větou. Další / Přeskočit, na konci Začít → S3. Mám účet → S4.',
+    s3: 'Apple / Google nebo e-mail + heslo. Tlačítko je aktivní až po souhlasu s podmínkami. Zkuste odeslat prázdný formulář.',
+    s4: 'Stav Chyba ukazuje hlášku „Nesprávný e-mail nebo heslo“. Zapomenuté heslo → S5.',
+    s5: 'Tři kroky: e-mail, potvrzení, nové heslo (z deep linku). Přepínač kroků je jen pro prototyp.',
+    s6: 'Krok 1 ze 2 onboardingu. Měna předvyplněná podle regionu, povolení notifikací s vysvětlením.',
+    s7: 'Klepnutím označte služby, Pokračovat → tarif a datum, Hotovo → S8. Přeskočit → S8 v prázdném stavu.',
+    s8: 'Hlavní screen. Vyzkoušejte stavy Prázdný, Načítání, Chyba a Offline v panelu vlevo.',
+    s9: 'Filtry podle stavu, hledání, přepínač „jak se platí / měsíčně“. Řazení vpravo nahoře.',
+    s10: 'Detail a akce. Smazat ukáže potvrzení a toast s možností vrátit. Stav Chyba = předplatné už neexistuje.',
+    s11: 'Hledání v katalogu (zkuste „xyz“ pro prázdný výsledek), Vlastní předplatné nahoře. Výběr → S12 předvyplněný.',
+    s12: 'Klepněte na Uložit s prázdným formulářem a uvidíte validaci. Přepínač Zkušební doba odkryje datum.',
+    s13: 'Změny se ukládají hned. Jazyk přepíná angličtinu a češtinu, Vzhled světlý a tmavý režim.',
+    s14: 'Výchozí a vlastní kategorie, úprava v bottom sheetu.',
+    s15: 'Odhlášení s potvrzením, smazání účtu vyžaduje napsat SMAZAT.'
+  }
+};
+
+const SLIDES = {
+  en: [
+    ['All your subscriptions in one place', 'Netflix, Spotify, the gym and your phone plan. Clear, no spreadsheets.'],
+    ['Know what you pay', 'Monthly and yearly totals in your currency, even when you pay in euros or dollars.'],
+    ['No more surprises on your statement', 'We remind you the day before a payment and before a free trial ends.']
+  ],
+  cs: [
+    ['Všechna předplatná na jednom místě', 'Netflix, Spotify, posilovna i telefon. Přehledně a bez tabulek.'],
+    ['Víte, kolik platíte', 'Měsíční a roční součet ve vaší měně, i když platíte v eurech nebo dolarech.'],
+    ['Už žádná překvapení na výpisu', 'Den před platbou a před koncem zkušební doby vám pošleme připomínku.']
+  ]
+};
+
+/* States that make sense per screen (others are disabled in the panel) */
+const SCREEN_STATES = {
+  s1: ['default', 'loading', 'offline'],
+  s4: ['default', 'error'],
+  s7: ['default', 'loading'],
+  s8: ['default', 'empty', 'loading', 'error', 'offline'],
+  s9: ['default', 'empty', 'loading', 'error', 'offline'],
+  s10: ['default', 'loading', 'error', 'offline'],
+  s11: ['default', 'loading'],
+  s12: ['default', 'offline'],
+  s14: ['default', 'loading']
+};
+
+/* =========================================================
+   Helpers + formatting (Intl, locale-aware)
+   ========================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const loc = () => LOCALES[lang];
+const money = (n, currency = BASE_CURRENCY) =>
+  new Intl.NumberFormat(loc(), { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
+const parseDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const daysFrom = iso => Math.round((parseDate(iso) - TODAY) / 86400000);
+const fmtDate = iso => {
+  const d = parseDate(iso);
+  const opts = d.getFullYear() === TODAY.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
+  return new Intl.DateTimeFormat(loc(), opts).format(d);
+};
+/* within 7 days: “tomorrow”, “in 3 days”; later: the date */
+const fmtWhen = iso => {
+  if (!iso) return '—';
+  const n = daysFrom(iso);
+  return n <= 7 ? new Intl.RelativeTimeFormat(loc(), { numeric: 'auto' }).format(n, 'day') : fmtDate(iso);
+};
+const catName = id => t(CATEGORIES.find(c => c.id === id).name);
+const priceLabel = s => `${money(s.amount, s.currency)} / ${t(s.unit)}`;
+const isCounted = s => s.status === 'active' || s.status === 'trial';
+
+const phone = $('#phone');
+let current = 's1';
+const navStack = [];
+let state = 'default';
+
+/* =========================================================
+   Static text translation: remembers the English source of every
+   text node and translatable attribute, then swaps per language.
+   ========================================================= */
+const SRC = new WeakMap();
+const ATTRS = ['placeholder', 'aria-label', 'data-toast', 'data-currency'];
+function translateStatic() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest('script, style, svg, [data-dynamic]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  let n;
+  while ((n = walker.nextNode())) {
+    if (!SRC.has(n)) SRC.set(n, n.nodeValue);
+    const src = SRC.get(n); const core = src.trim();
+    if (!core) continue;
+    n.nodeValue = src.replace(core, t(core));
+  }
+  $$('[' + ATTRS.join('],[') + '], [data-title]').forEach(el => {
+    if (el.closest('[data-dynamic]')) return;
+    if (!SRC.has(el)) SRC.set(el, Object.fromEntries([...ATTRS, 'data-title'].filter(a => el.hasAttribute(a)).map(a => [a, el.getAttribute(a)])));
+    Object.entries(SRC.get(el)).forEach(([a, v]) => el.setAttribute(a, t(v)));
+  });
+}
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  $$('#lang-ctrl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l ? 'true' : 'false'));
+  $('#s13-lang').value = l;
+  translateStatic();
+  renderAll();
+  updateNote();
+}
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+function go(id, { push = true } = {}) {
+  if (push && current !== id) navStack.push(current);
+  current = id;
+  $$('.screen', phone).forEach(s => s.classList.toggle('is-active', s.dataset.screen === id));
+  $$('#screen-nav [data-goto]').forEach(b => b.setAttribute('aria-current', b.dataset.goto === id ? 'true' : 'false'));
+  closeOverlays();
+  const allowed = SCREEN_STATES[id] || ['default'];
+  if (!allowed.includes(state)) setState('default');
+  $$('#state-ctrl button').forEach(b => { b.disabled = !allowed.includes(b.dataset.state); });
+  applyState();
+  updateNote();
+  const body = $('.screen__body', $(`[data-screen="${id}"]`)); if (body) body.scrollTop = 0;
+}
+function back() { const prev = navStack.pop(); if (prev) go(prev, { push: false }); }
+function updateNote() {
+  const sc = $(`[data-screen="${current}"]`);
+  const note = $('#screen-note');
+  note.replaceChildren();
+  const strong = document.createElement('strong'); strong.textContent = sc.getAttribute('data-title');
+  const p = document.createElement('p'); p.textContent = SCREEN_NOTES[lang][current];
+  note.append(strong, p);
+}
+
+function setState(s) {
+  state = s;
+  phone.dataset.state = s;
+  $$('#state-ctrl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.state === s ? 'true' : 'false'));
+  applyState();
+}
+/* Elements with data-st show only in the listed states; offline = data + bar */
+function applyState() {
+  const sc = $(`[data-screen="${current}"]`);
+  const s = state === 'offline' ? 'default' : state;
+  $$('[data-st]', sc).forEach(n => n.classList.toggle('hidden', !n.dataset.st.split(' ').includes(s)));
+}
+
+/* =========================================================
+   Shared component: tab bar
+   ========================================================= */
+function renderTabbars() {
+  const tabs = [['s8', 'i-home', 'Overview'], ['s9', 'i-list', 'Subscriptions'], ['s13', 'i-gear', 'Settings']];
+  $$('.tabbar').forEach(bar => {
+    const activeTab = bar.closest('.screen').dataset.tab;
+    bar.innerHTML = tabs.map(([id, icon, label]) =>
+      `<button type="button" data-tab-go="${id}" ${activeTab === id ? 'aria-current="page"' : ''}><svg class="icon"><use href="#${icon}"/></svg>${t(label)}</button>`).join('');
+  });
+}
+
+/* =========================================================
+   Component: subscription row
+   ========================================================= */
+function statusTag(s) {
+  if (s.status === 'trial') return `<span class="tag tag--trial">${t('Trial')}</span>`;
+  if (s.status === 'paused') return `<span class="tag">${t('Paused')}</span>`;
+  if (s.status === 'cancelled') return `<span class="tag">${t('Cancelled')}</span>`;
+  return '';
+}
+function subRow(s, mode = 'billed') {
+  const price = mode === 'monthly' ? `${money(s.perMonth)} / ${t('month')}` : priceLabel(s);
+  return `<button type="button" class="row" data-go="s10" data-sub="${s.id}">
+    <span class="logo">${s.letter}</span>
+    <span class="row__main"><span class="row__title">${t(s.name)}</span><span class="row__sub">${catName(s.cat)}${isCounted(s) ? ' · ' + fmtDate(s.next) : ''}</span></span>
+    <span class="row__end"><strong class="small">${price}</strong>${statusTag(s)}</span>
+  </button>`;
+}
+
+/* =========================================================
+   S8 Overview
+   ========================================================= */
+function renderDashboard() {
+  const counted = SUBS.filter(isCounted);
+  const month = counted.reduce((a, s) => a + s.perMonth, 0);
+  $('#s8-month').textContent = money(month);
+  $('#s8-year').textContent = money(month * 12);
+  $('#s8-count').textContent = counted.length;
+  $('#s8-month-name').textContent = new Intl.DateTimeFormat(loc(), { month: 'long' }).format(TODAY).replace(/^./, c => c.toUpperCase());
+  $('#s8-upcoming').innerHTML = [...counted].sort((a, b) => a.next.localeCompare(b.next)).slice(0, 5).map(s =>
+    `<button type="button" class="row" data-go="s10" data-sub="${s.id}"><span class="logo">${s.letter}</span>
+      <span class="row__main"><span class="row__title">${t(s.name)}</span><span class="row__sub">${fmtWhen(s.next)}</span></span>
+      <span class="row__end"><strong class="small">${money(s.amount, s.currency)}</strong></span></button>`).join('');
+  const byCat = {};
+  counted.forEach(s => { byCat[s.cat] = (byCat[s.cat] || 0) + s.perMonth; });
+  const max = Math.max(...Object.values(byCat));
+  $('#s8-cats').innerHTML = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, v]) =>
+    `<div><div class="bar__label"><span>${catName(id)}</span><span class="muted">${money(v)} · ${Math.round(v / month * 100)} %</span></div>
+     <div class="bar__track"><div class="bar__fill" style="width:${(v / max * 100).toFixed(0)}%;--bar-color:${CATEGORIES.find(c => c.id === id).color}"></div></div></div>`).join('');
+  $('#s8-stack').innerHTML = Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, v]) =>
+    `<span style="flex:${v};background:${CATEGORIES.find(c => c.id === id).color}"></span>`).join('');
+}
+
+/* =========================================================
+   S9 List
+   ========================================================= */
+let s9Filter = 'all', s9Mode = 'billed';
+function renderList() {
+  const q = $('#s9-search').value.trim().toLowerCase();
+  let items = SUBS.filter(s => s9Filter === 'all' ? s.status !== 'cancelled' : s.status === s9Filter);
+  if (q) items = items.filter(s => t(s.name).toLowerCase().includes(q));
+  items.sort((a, b) => (a.next || '9999').localeCompare(b.next || '9999'));
+  if (!items.length) {
+    $('#s9-list').innerHTML = `<div class="empty" style="padding:var(--space-5)"><p>${t('Nothing matches the filter.')}</p><button type="button" class="btn btn--secondary btn--small" id="s9-reset">${t('Clear filters')}</button></div>`;
+    $('#s9-total').textContent = '';
+    return;
+  }
+  $('#s9-list').innerHTML = items.map(s => subRow(s, s9Mode)).join('');
+  const sum = items.filter(isCounted).reduce((a, s) => a + s.perMonth, 0);
+  $('#s9-total').textContent = t('{n} items · {sum} a month', { n: items.length, sum: money(sum) });
+}
+
+/* =========================================================
+   S10 Detail
+   ========================================================= */
+let currentSub = SUBS[0];
+function renderDetail(id = currentSub.id) {
+  currentSub = SUBS.find(s => s.id === id) || SUBS[0];
+  const s = currentSub;
+  $('#s10-logo').textContent = s.letter;
+  $('#s10-name').textContent = t(s.name);
+  $('#s10-cat').textContent = catName(s.cat);
+  const st = { active: 'Active', trial: 'Trial', paused: 'Paused', cancelled: 'Cancelled' }[s.status];
+  $('#s10-status').textContent = t(st);
+  $('#s10-status').className = 'tag ' + (s.status === 'trial' ? 'tag--trial' : s.status === 'active' ? 'tag--accent' : '');
+  $('#s10-amount').textContent = priceLabel(s) + (s.currency !== BASE_CURRENCY ? ` (≈ ${money(s.perMonth)})` : '');
+  $('#s10-month').textContent = money(s.perMonth);
+  $('#s10-year').textContent = money(s.perMonth * 12);
+  $('#s10-next').textContent = s.next ? `${fmtDate(s.next)} (${fmtWhen(s.next)})` : '—';
+  $('#s10-since').textContent = fmtDate('2023-02-03');
+  $('#s10-paid').textContent = money(s.perMonth * 22);
+  $('#s10-trial-row').classList.toggle('hidden', !s.trialEnd);
+  if (s.trialEnd) $('#s10-trial').textContent = `${fmtDate(s.trialEnd)} (${fmtWhen(s.trialEnd)})`;
+  $('#s10-pause .row__title').textContent = t(s.status === 'paused' ? 'Resume' : 'Pause');
+}
+
+/* =========================================================
+   S7 Quick picker
+   ========================================================= */
+const s7Selected = new Set();
+function renderS7() {
+  $('#s7-grid').innerHTML = CATALOG.slice(0, 12).map(n =>
+    `<button type="button" class="logo-tile" data-pick="${n}" aria-pressed="${s7Selected.has(n)}"><span class="logo-tile__check"><svg class="icon"><use href="#i-check"/></svg></span><span class="logo">${n[0]}</span>${n}</button>`).join('');
+  updateS7();
+}
+function renderS7Details() {
+  $('#s7-detail-list').innerHTML = [...s7Selected].map((n, i) =>
+    `<div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="logo">${n[0]}</span><strong class="grow">${n}</strong></div>
+      <select class="input" aria-label="${t('Plan')} ${n}"><option>${t('Standard')} · ${money(259)} / ${t('month')}</option><option>${t('Premium')} · ${money(359)} / ${t('month')}</option></select>
+      <div class="field"><label class="field__label" for="s7d-${i}">${t('Next payment')}</label><input class="input" type="date" id="s7d-${i}"></div></div>`).join('');
+  $$('#s7-detail-list input[type="date"]').forEach(i => i.addEventListener('input', updateS7));
+}
+function updateS7() {
+  const btn = $('#s7-continue');
+  if (!$('#s7-details').classList.contains('hidden')) {
+    btn.disabled = !$$('#s7-detail-list input[type="date"]').every(i => i.value);
+    btn.textContent = t('Done');
+  } else {
+    btn.disabled = s7Selected.size === 0;
+    btn.textContent = s7Selected.size ? t('Continue ({n})', { n: s7Selected.size }) : t('Pick services');
+  }
+}
+
+/* =========================================================
+   S11 Catalog
+   ========================================================= */
+function catalogRow(n, sub = '') {
+  return `<button type="button" class="row" data-go="s12" data-prefill="${n}"><span class="logo">${n[0]}</span><span class="row__main"><span class="row__title">${n}</span>${sub ? `<span class="row__sub">${sub}</span>` : ''}</span><svg class="icon muted"><use href="#i-chevron"/></svg></button>`;
+}
+function renderCatalog() {
+  $('#s11-popular').innerHTML = CATALOG.slice(0, 8).map(n => `<button type="button" data-go="s12" data-prefill="${n}"><span class="logo">${n[0]}</span>${n}</button>`).join('');
+  const groups = { fun: ['Netflix', 'Disney+', 'HBO Max', 'YouTube Premium'], music: ['Spotify', 'Apple Music', 'Audible'], software: ['ChatGPT Plus', 'Microsoft 365', 'Adobe CC', 'Canva Pro'], cloud: ['iCloud+', 'Google One'] };
+  const from = t('from {p} / month', { p: money(199) });
+  $('#s11-cats').innerHTML = Object.entries(groups).map(([g, items]) =>
+    `<div class="section-head"><h2>${catName(g)}</h2></div><div class="list">${items.map(n => catalogRow(n, from)).join('')}</div>`).join('');
+  searchCatalog();
+}
+function searchCatalog() {
+  const input = $('#s11-search');
+  const q = input.value.trim().toLowerCase();
+  $('#s11-browse').classList.toggle('hidden', !!q);
+  $('#s11-results-wrap').classList.toggle('hidden', !q);
+  if (!q) { applyState(); return; }
+  const found = CATALOG.filter(n => n.toLowerCase().includes(q));
+  $('#s11-results').classList.toggle('hidden', !found.length);
+  $('#s11-noresult').classList.toggle('hidden', !!found.length);
+  $('#s11-q').textContent = input.value;
+  $('#s11-results').innerHTML = found.map(n => catalogRow(n)).join('');
+}
+
+/* =========================================================
+   S12 Form – category options follow the language
+   ========================================================= */
+function renderFormOptions() {
+  const sel = $('#s12-cat'); const v = sel.selectedIndex;
+  sel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${t(c.name)}</option>`).join('');
+  sel.selectedIndex = Math.max(0, v);
+}
+
+/* =========================================================
+   S14 Categories
+   ========================================================= */
+function renderCategories() {
+  const counts = {}; SUBS.forEach(s => { counts[s.cat] = (counts[s.cat] || 0) + 1; });
+  $('#s14-default').innerHTML = CATEGORIES.map(c =>
+    `<button type="button" class="row" data-open="sheet-category"><span class="dot" style="background:${c.color}"></span><span class="row__main"><span class="row__title">${t(c.name)}</span></span><span class="small muted">${counts[c.id] || 0}</span></button>`).join('');
+  $('#cat-swatches').innerHTML = CATEGORIES.map((c, i) => `<button type="button" class="swatch" style="background:${c.color}" aria-label="${t('Colour')} ${i + 1}" aria-pressed="${i === 0}"></button>`).join('');
+}
+
+/* =========================================================
+   S2 carousel
+   ========================================================= */
+let slide = 0;
+function slideArt(i) {
+  if (i === 0) {
+    const tiles = [['N', -70, 10, -8], ['S', 10, -30, 6], ['D', 80, 30, -4], ['i', -30, 90, 5], ['C', 60, 110, -7]];
+    return `<div class="art"><div class="art-stack">${tiles.map(([l, x, y, r]) =>
+      `<span class="logo" style="left:calc(50% + ${x}px - 35px);top:${y}px;transform:rotate(${r}deg)">${l}</span>`).join('')}</div></div>`;
+  }
+  if (i === 1) {
+    return `<div class="art"><div class="art-total"><div class="small muted">${t('Monthly on subscriptions')}</div><div class="big-number">${money(3047)}</div>
+      <div class="stack-bar" style="width:220px;margin:14px auto 0">${CATEGORIES.slice(0, 6).map((c, k) => `<span style="flex:${[5, 2, 3, 1, 4, 1][k]};background:${c.color}"></span>`).join('')}</div></div></div>`;
+  }
+  return `<div class="art" style="background:var(--color-surface-2)"><div class="art-notif"><span class="logo" style="--logo-bg:#4f46e5;--logo-fg:#fff">T</span><span class="grow"><strong>${t('Netflix renews tomorrow')}</strong><span>${t('CZK 319 · cancel in time if you don’t need it')}</span></span></div></div>`;
+}
+function renderSlide() {
+  $('#s2-title').textContent = SLIDES[lang][slide][0];
+  $('#s2-text').textContent = SLIDES[lang][slide][1];
+  $('#s2-art').innerHTML = slideArt(slide);
+  $$('#s2-dots span').forEach((d, i) => d.classList.toggle('is-active', i === slide));
+  $('#s2-next').textContent = slide === 2 ? t('Get started') : t('Next');
+}
+
+function renderAll() {
+  renderTabbars(); renderDashboard(); renderList(); renderDetail(); renderS7();
+  if (!$('#s7-details').classList.contains('hidden')) renderS7Details();
+  renderCatalog(); renderFormOptions(); renderCategories(); renderSlide();
+}
+
+/* =========================================================
+   Form validation
+   ========================================================= */
+function validateField(f) {
+  const rule = f.dataset.validate;
+  const input = $('input', f);
+  const v = input ? input.value.trim() : '';
+  let ok = true;
+  if (rule === 'required') ok = v.length > 0;
+  if (rule === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if (rule === 'password') ok = v.length >= 8;
+  if (rule === 'match') ok = v.length > 0 && v === $('#' + f.dataset.match).value;
+  if (rule === 'amount') ok = /^\d+([.,]\d{1,2})?$/.test(v) && parseFloat(v.replace(',', '.')) > 0;
+  if (rule === 'url') ok = v === '' || /^https?:\/\/\S+\.\S+/.test(v);
+  if (rule === 'required-if-visible') ok = f.classList.contains('hidden') || v.length > 0;
+  f.classList.toggle('is-invalid', !ok);
+  return ok;
+}
+function validateForm(form) {
+  const ok = $$('[data-validate]', form).map(validateField).every(Boolean);
+  if (!ok) { const first = $('.is-invalid input', form); if (first) first.focus(); }
+  return ok;
+}
+
+/* =========================================================
+   Overlays and toast
+   ========================================================= */
+function openOverlay(id) { $('#' + id).classList.add('is-open'); }
+function closeOverlays() { $$('.overlay', phone).forEach(o => o.classList.remove('is-open')); }
+let toastTimer;
+function toast(text, undo = false) {
+  $('#toast-text').textContent = text;
+  $('#toast-undo').classList.toggle('hidden', !undo);
+  $('#toast').classList.add('is-open');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('is-open'), undo ? 5000 : 2500);
+}
+
+/* =========================================================
+   Event delegation
+   ========================================================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, a');
+  if (!el) return;
+
+  if (el.dataset.goto) { navStack.length = 0; go(el.dataset.goto, { push: false }); return; }
+  if (el.dataset.state && el.closest('#state-ctrl')) { setState(el.dataset.state); return; }
+  if (el.dataset.themeSet) { setTheme(el.dataset.themeSet); return; }
+  if (el.dataset.lang) { setLang(el.dataset.lang); return; }
+  if (el.dataset.tabGo) { navStack.length = 0; go(el.dataset.tabGo, { push: false }); return; }
+
+  if (el.matches('a[href="#"]')) e.preventDefault();
+  if (el.hasAttribute('data-back')) { back(); return; }
+  if (el.hasAttribute('data-close')) { if (el.dataset.toast) toast(el.dataset.toast); closeOverlays(); return; }
+  if (el.dataset.open) { openOverlay(el.dataset.open); return; }
+  if (el.dataset.dismiss) { $('#' + el.dataset.dismiss).remove(); return; }
+  if (el.hasAttribute('data-retry')) { setState('loading'); setTimeout(() => setState('default'), 900); return; }
+  if (el.dataset.togglePass) { const i = $('#' + el.dataset.togglePass); i.type = i.type === 'password' ? 'text' : 'password'; return; }
+
+  if (el.dataset.currency) {
+    $('#s6-currency').textContent = el.dataset.currency;
+    $$('#sheet-currency [data-currency] .icon').forEach(c => c.remove());
+    el.insertAdjacentHTML('beforeend', '<svg class="icon" style="color:var(--color-accent)"><use href="#i-check"/></svg>');
+    closeOverlays(); return;
+  }
+
+  // single-select segmented controls, chips and swatches
+  const seg = el.closest('.segmented[data-single], .chips:not(#s9-chips), .swatches');
+  if (seg && !el.dataset.go) $$('button', seg).forEach(b => b.setAttribute('aria-pressed', b === el ? 'true' : 'false'));
+
+  if (el.dataset.pick) {
+    const on = el.getAttribute('aria-pressed') !== 'true';
+    el.setAttribute('aria-pressed', on); on ? s7Selected.add(el.dataset.pick) : s7Selected.delete(el.dataset.pick);
+    updateS7(); return;
+  }
+
+  if (el.dataset.sub) renderDetail(el.dataset.sub);
+  if (el.dataset.go === 's12') prepareForm(el);
+  if (el.hasAttribute('data-set-empty')) setTimeout(() => setState('empty'), 0);
+  if (el.dataset.toast && !el.dataset.go) { toast(el.dataset.toast); return; }
+  if (el.dataset.go) { go(el.dataset.go); if (el.dataset.toast) toast(el.dataset.toast); }
+});
+
+/* --- S2 --- */
+$('#s2-next').addEventListener('click', () => { if (slide < 2) { slide++; renderSlide(); } else go('s3'); });
+$('#s2-skip').addEventListener('click', () => { slide = 2; renderSlide(); });
+
+/* --- S3 / S4 --- */
+$('#s3-terms').addEventListener('change', e => { $('#s3-submit').disabled = !e.target.checked; });
+$('#s3-form').addEventListener('submit', e => { e.preventDefault(); if (validateForm(e.target)) go('s6'); });
+$('#s4-form').addEventListener('submit', e => { e.preventDefault(); if (validateForm(e.target)) { navStack.length = 0; go('s8', { push: false }); } });
+
+/* --- S5 --- */
+function s5Step(n) {
+  $$('#s5-steps button').forEach(b => b.setAttribute('aria-pressed', b.dataset.step == n ? 'true' : 'false'));
+  $$('[data-step-panel]').forEach(p => p.classList.toggle('hidden', p.dataset.stepPanel != n));
+}
+$$('#s5-steps button').forEach(b => b.addEventListener('click', () => s5Step(b.dataset.step)));
+$('#s5-form1').addEventListener('submit', e => { e.preventDefault(); if (validateForm(e.target)) s5Step(2); });
+$('#s5-form3').addEventListener('submit', e => { e.preventDefault(); if (validateForm(e.target)) { toast(t('Password changed')); s5Step(1); go('s4'); } });
+
+/* --- S7 --- */
+$('#s7-continue').addEventListener('click', () => {
+  if ($('#s7-details').classList.contains('hidden')) {
+    renderS7Details();
+    $('#s7-pick').classList.add('hidden'); $('#s7-details').classList.remove('hidden');
+    updateS7();
+  } else {
+    toast(t('Added {n} subscriptions', { n: s7Selected.size }));
+    navStack.length = 0; go('s8', { push: false });
+  }
+});
+
+/* --- S9 --- */
+$('#s9-search').addEventListener('input', renderList);
+$('#s9-chips').addEventListener('click', e => {
+  const c = e.target.closest('[data-filter]'); if (!c) return;
+  s9Filter = c.dataset.filter;
+  $$('#s9-chips .chip').forEach(b => b.setAttribute('aria-pressed', b === c ? 'true' : 'false'));
+  renderList();
+});
+$('#s9-mode').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  s9Mode = b.dataset.mode;
+  $$('#s9-mode button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  renderList();
+});
+$('#s9-list').addEventListener('click', e => {
+  if (e.target.id !== 's9-reset') return;
+  $('#s9-search').value = ''; s9Filter = 'all';
+  $$('#s9-chips .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === 'all' ? 'true' : 'false'));
+  renderList();
+});
+
+/* --- S10 --- */
+$('#s10-pause').addEventListener('click', () => {
+  currentSub.status = currentSub.status === 'paused' ? 'active' : 'paused';
+  renderDetail(); renderDashboard(); renderList();
+  toast(t(currentSub.status === 'paused' ? 'Paused' : 'Resumed'));
+});
+$('#confirm-delete').addEventListener('click', () => { closeOverlays(); back(); toast(t('{name} deleted', { name: t(currentSub.name) }), true); });
+
+/* --- S11 --- */
+$('#s11-search').addEventListener('input', searchCatalog);
+
+/* --- S12 --- */
+let formDirty = false;
+function prepareForm(trigger) {
+  const form = $('#s12-form');
+  form.reset(); formDirty = false;
+  $$('.field', form).forEach(f => f.classList.remove('is-invalid'));
+  $('#s12-trial-field').classList.add('hidden');
+  const edit = trigger.hasAttribute('data-edit');
+  $('#s12-title').textContent = t(edit ? 'Edit' : 'New subscription');
+  const name = edit ? t(currentSub.name) : (trigger.dataset.prefill || (trigger.hasAttribute('data-custom') ? $('#s11-search').value : ''));
+  $('#s12-name').value = name || '';
+  $('#s12-logo').textContent = name ? name[0] : '?';
+  if (edit) $('#s12-amount').value = currentSub.amount;
+  else if (trigger.dataset.prefill) $('#s12-amount').value = '259';
+}
+$('#s12-form').addEventListener('input', () => { formDirty = true; $('#s12-logo').textContent = $('#s12-name').value.trim()[0] || '?'; });
+$('#s12-trial').addEventListener('change', e => $('#s12-trial-field').classList.toggle('hidden', !e.target.checked));
+$('#s12-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (state === 'offline') { toast(t('You’re offline, you can save once you’re back online')); return; }
+  if (validateForm(e.target)) { toast(t('Saved')); navStack.pop(); go('s10', { push: false }); }
+});
+$('#s12-cancel').addEventListener('click', () => { if (formDirty) openOverlay('dialog-discard'); else back(); });
+$('#confirm-discard').addEventListener('click', () => { closeOverlays(); back(); });
+$$('#s12-form [data-validate] input').forEach(i => i.addEventListener('blur', () => { if (i.value) validateField(i.closest('[data-validate]')); }));
+
+/* --- S13: theme + language --- */
+function setTheme(th) {
+  document.documentElement.dataset.theme = th;
+  $$('#theme-ctrl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === th ? 'true' : 'false'));
+}
+$('#s13-theme').addEventListener('change', e => setTheme(e.target.value));
+$('#s13-lang').addEventListener('change', e => setLang(e.target.value));
+
+/* --- S15 --- */
+$('#confirm-logout').addEventListener('click', () => { closeOverlays(); navStack.length = 0; go('s4', { push: false }); toast(t('Logged out')); });
+$('#delete-confirm-input').addEventListener('input', e => { $('#confirm-delete-account').disabled = e.target.value.trim() !== t('DELETE'); });
+$('#confirm-delete-account').addEventListener('click', () => { closeOverlays(); navStack.length = 0; go('s2', { push: false }); toast(t('Account deleted')); });
+$('#toast-undo').addEventListener('click', () => $('#toast').classList.remove('is-open'));
+
+/* =========================================================
+   Service logo tint: a letter mark on a colour derived from the letter.
+   In the app this is the real logo from the catalog CDN.
+   ========================================================= */
+const LOGO_COLORS = ['#4f46e5', '#0f766e', '#c2410c', '#7c3aed', '#be123c', '#0369a1', '#4d7c0f', '#a16207', '#334155'];
+function tintLogos(root = phone) {
+  $$('.logo', root).forEach(l => {
+    if (l.closest('[data-screen="s1"], .art-notif')) return;
+    const ch = l.textContent.trim();
+    if (ch.length !== 1 || ch === '?') return;
+    const c = LOGO_COLORS[ch.toUpperCase().charCodeAt(0) % LOGO_COLORS.length];
+    l.style.setProperty('--logo-bg', c); l.style.setProperty('--logo-fg', '#fff');
+  });
+}
+new MutationObserver(() => tintLogos()).observe(phone, { childList: true, subtree: true, characterData: true });
+
+/* =========================================================
+   Init
+   ========================================================= */
+translateStatic();
+renderAll();
+go('s1', { push: false });
+</script>
+</body>
+</html>
